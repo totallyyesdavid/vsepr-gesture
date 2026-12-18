@@ -3,21 +3,38 @@ import { t } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 
+// A bullet is either plain text or [label, text], shown as a bold label followed by its explanation.
 const STEPS = [
   {
     target: 'tools',
     title: 'Tools panel',
-    text: 'Dipoles shows an arrow for each bond\'s pull and one for the whole molecule. Electric field adds charged plates that turn polar molecules to line up. Vibrate makes the atoms move. Type any formula and press Create to build it.',
+    bullets: [
+      ['Dipoles', 'Arrows for each bond\'s pull and for the whole molecule.'],
+      ['Electric field', 'Charged plates that turn polar molecules to line up.'],
+      ['Vibrate', 'Makes the atoms move.'],
+      ['Create', 'Type any formula, then press it to build the molecule.'],
+    ],
   },
   {
     target: 'info',
     title: 'Info panel',
-    text: 'Shows the VSEPR notation (like AX2E2), how many bonding and lone-pair domains there are, the electron geometry, the shape, the bond angles and whether the molecule is polar. It updates with every molecule.',
+    bullets: [
+      'The VSEPR notation, like AX2E2.',
+      'How many bonding and lone-pair domains there are.',
+      'The electron geometry and the shape.',
+      'The bond angles.',
+      'Whether the molecule is polar.',
+    ],
   },
   {
     target: 'debug',
     title: 'Settings sliders',
-    text: 'Pinch close sets how tightly you pinch to grab, and Pinch release how far you open to let go (keep it higher than close). Smoothing makes rotation steadier but slower. Pixel size sets how blocky the electron cloud looks.',
+    bullets: [
+      ['Pinch close', 'How tightly you pinch to grab.'],
+      ['Pinch release', 'How far you open to let go (keep it higher than close).'],
+      ['Smoothing', 'Steadier rotation, but slower.'],
+      ['Pixel size', 'How blocky the electron cloud looks.'],
+    ],
   },
 ];
 
@@ -79,7 +96,17 @@ export class Tour {
     const last = this.index === STEPS.length - 1;
     $('tour-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
     $('tour-title').textContent = t(step.title);
-    $('tour-text').textContent = t(step.text);
+    $('tour-list').replaceChildren(...step.bullets.map(bullet => {
+      const li = document.createElement('li');
+      if (Array.isArray(bullet)) {
+        const label = document.createElement('b');
+        label.textContent = t(bullet[0]);
+        li.append(label, ` – ${t(bullet[1])}`);
+      } else {
+        li.textContent = t(bullet);
+      }
+      return li;
+    }));
     $('tour-back').disabled = this.index === 0;
     $('tour-next').textContent = last ? t('Done') : t('Next');
     $('tour-dots').innerHTML = STEPS.map((_, i) =>
