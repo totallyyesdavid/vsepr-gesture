@@ -5,6 +5,8 @@ import { DomainRig } from '../domainRig.js';
 import { element } from '../elements.js';
 import { DOMAIN_DIRECTIONS, ELECTRON_GEOMETRY, shapeName, axeNotation } from '../vsepr.js';
 import { fitTemplate } from '../fitTemplate.js';
+import { t } from '../i18n.js';
+import { domainsText } from '../ui.js';
 
 const $ = id => document.getElementById(id);
 
@@ -37,11 +39,11 @@ export function createBuildMode(ctx) {
 
   const panel = $('build-panel');
   panel.innerHTML = `
-    <div class="row"><span class="label">Central atom</span>${CENTRALS.map(el => `<button data-central="${el}">${el}</button>`).join('')}</div>
-    <div class="row"><span class="label">Outer atom</span>${OUTERS.map(el => `<button data-outer="${el}">${el}</button>`).join('')}</div>
+    <div class="row"><span class="label" data-i18n>Central atom</span>${CENTRALS.map(el => `<button data-central="${el}">${el}</button>`).join('')}</div>
+    <div class="row"><span class="label" data-i18n>Outer atom</span>${OUTERS.map(el => `<button data-outer="${el}">${el}</button>`).join('')}</div>
     <div class="row">
-      <button id="b-add-bond">+ Bond</button><button id="b-add-lone">+ Lone pair</button>
-      <button id="b-del-bond">− Bond</button><button id="b-del-lone">− Lone pair</button><button id="b-clear">Clear</button>
+      <button id="b-add-bond" data-i18n>+ Bond</button><button id="b-add-lone" data-i18n>+ Lone pair</button>
+      <button id="b-del-bond" data-i18n>− Bond</button><button id="b-del-lone" data-i18n>− Lone pair</button><button id="b-clear" data-i18n>Clear</button>
     </div>`;
   panel.querySelectorAll('[data-central]').forEach(b => b.addEventListener('click', () => { central = b.dataset.central; refreshPanel(); }));
   panel.querySelectorAll('[data-outer]').forEach(b => b.addEventListener('click', () => { outer = b.dataset.outer; refreshPanel(); }));
@@ -73,7 +75,7 @@ export function createBuildMode(ctx) {
 
   function add(type) {
     if (domains.length >= MAX_DOMAINS) {
-      ctx.flash(`Up to ${MAX_DOMAINS} domains`);
+      ctx.flash(t('Up to {n} domains', { n: MAX_DOMAINS }));
       return;
     }
     domains.push({ type, dir: freeDirection(), vel: new THREE.Vector3() });
@@ -145,20 +147,19 @@ export function createBuildMode(ctx) {
   function infoHTML(angles) {
     const bonding = domains.filter(d => d.type === 'bond').length;
     const lone = domains.length - bonding;
-    const total = domains.length;
-    const shape = bonding === 0 ? '—' : shapeName(bonding, lone) ?? '—';
+    const shape = bonding === 0 ? null : shapeName(bonding, lone);
     const rows = [
-      ['VSEPR', bonding ? axeNotation(bonding, lone) : '—'],
-      ['Domains', `${bonding} bonding, ${lone} lone pair${lone === 1 ? '' : 's'}`],
-      ['Electron geometry', ELECTRON_GEOMETRY[total] ?? '—'],
-      ['Shape', shape],
-      ['Angles now', angles.length ? angles.map(a => `${a.toFixed(1)}°`).join(', ') : '—'],
+      [t('VSEPR'), bonding ? axeNotation(bonding, lone) : '—'],
+      [t('Domains'), domainsText(bonding, lone)],
+      [t('Electron geometry'), ELECTRON_GEOMETRY[domains.length] ? t(ELECTRON_GEOMETRY[domains.length]) : '—'],
+      [t('Shape'), shape ? t(shape) : '—'],
+      [t('Angles now'), angles.length ? angles.map(a => `${a.toFixed(1)}°`).join(', ') : '—'],
     ];
-    return `<h2>Build a shape</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-      <p class="hint">Domains push apart until they are as far from each other as they can get. Lone pairs push
-      harder than bonds, so they squeeze the bond angles. Pinch a domain (or drag it with the mouse) to move it,
-      then let go and watch it spring back. Angles come from a simple repulsion model.</p>`;
+    return `<h2>${t('Build a shape')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      <p class="hint">${t('Domains push apart until they are as far from each other as they can get. Lone pairs push harder than bonds, so they squeeze the bond angles. Pinch a domain (or drag it with the mouse) to move it, then let go and watch it spring back. Angles come from a simple repulsion model.')}</p>`;
   }
+
+  const title = () => ui.setTitle(`${t('Build')} <span class="formula">${t('VSEPR sandbox')}</span>`);
 
   return {
     viewAllowed: false,
@@ -169,13 +170,17 @@ export function createBuildMode(ctx) {
       add('bond');
       add('bond');
       refreshPanel();
-      ui.setTitle('Build <span class="formula">VSEPR sandbox</span>');
+      title();
     },
     exit() {
       root.remove(rig.group);
       rig.dispose();
       rig = null;
       dragged = null;
+    },
+    relabel() {
+      title();
+      refreshPanel();
     },
     update() {
       for (let n = 0; n < SUBSTEPS; n++) step();

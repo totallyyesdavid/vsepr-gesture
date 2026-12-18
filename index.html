@@ -77,12 +77,16 @@
     #q-live { font-size: 18px; }
     #q-result p { margin: 6px 0 0; }
 
-    #debug { top: 16px; right: 16px; width: 260px; }
+    #topright { position: fixed; top: 16px; right: 16px; width: 260px; display: flex; gap: 8px; justify-content: flex-end; z-index: 5; }
+    #langtoggle { display: flex; }
+    #langtoggle button:first-child { border-radius: 5px 0 0 5px; }
+    #langtoggle button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
+    #debug { top: 64px; right: 16px; width: 260px; }
     #debug label { display: block; margin: 6px 0; }
     #debug input { width: 100%; }
     #debug output { float: right; font-variant-numeric: tabular-nums; }
 
-    #legend { top: 250px; right: 16px; width: 260px; }
+    #legend { top: 306px; right: 16px; width: 260px; }
     #legend ul { margin: 8px 0 0; padding: 0; list-style: none; }
     #legend li { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
     #legend i { width: 14px; height: 14px; flex: none; }
@@ -90,6 +94,7 @@
 
     #preview { position: fixed; right: 16px; bottom: 16px; width: 280px; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #000; }
     #preview video, #preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    #preview-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa3b2; font-size: 18px; }
     #flash { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 18px; font-weight: 600;
       text-shadow: 0 0 4px #000; opacity: 0; transition: opacity 0.3s; }
     #flash.show { opacity: 1; transition: none; }
@@ -129,50 +134,57 @@
 <body>
   <div id="viewport"></div>
 
+  <div id="topright">
+    <button id="camera-toggle"></button>
+    <div id="langtoggle">
+      <button data-lang="en">English</button><button data-lang="zh">中文</button>
+    </div>
+  </div>
+
   <div id="top">
     <div id="title"></div>
     <div id="modetabs" class="row">
-      <button data-mode="explore">Explore</button>
-      <button data-mode="build">Build</button>
-      <button data-mode="morph">Morph</button>
-      <button data-mode="quiz">Quiz</button>
+      <button data-mode="explore" data-i18n>Explore</button>
+      <button data-mode="build" data-i18n>Build</button>
+      <button data-mode="morph" data-i18n>Morph</button>
+      <button data-mode="quiz" data-i18n>Quiz</button>
     </div>
     <div id="viewtoggle" class="row">
-      <button data-view="stick">Ball and stick</button>
-      <button data-view="electron">Electron cloud</button>
-      <button id="tut-open">Tutorial</button>
+      <button data-view="stick" data-i18n>Ball and stick</button>
+      <button data-view="electron" data-i18n>Electron cloud</button>
+      <button id="tut-open" data-i18n>Tutorial</button>
     </div>
   </div>
 
   <ul id="status" class="panel">
-    <li><b>Camera</b> <span id="s-camera">starting</span></li>
-    <li><b>Model</b> <span id="s-model">loading</span></li>
-    <li><b>Hands</b> <span id="s-hand">none</span></li>
-    <li><b>Pinch</b> <span id="s-pinch">no</span></li>
-    <li><b>Gesture</b> <span id="s-gesture">none</span></li>
-    <li><b>FPS</b> <span id="s-fps">0</span></li>
+    <li><b data-i18n>Camera</b> <span id="s-camera">starting</span></li>
+    <li><b data-i18n>Model</b> <span id="s-model">loading</span></li>
+    <li><b data-i18n>Hands</b> <span id="s-hand">none</span></li>
+    <li><b data-i18n>Pinch</b> <span id="s-pinch">no</span></li>
+    <li><b data-i18n>Gesture</b> <span id="s-gesture">none</span></li>
+    <li><b data-i18n>FPS</b> <span id="s-fps">0</span></li>
   </ul>
 
   <div id="tools" class="panel" data-mode-panel="explore">
-    <h3>Tools</h3>
-    <div class="row"><button id="t-dipoles">Dipoles</button><button id="t-field">Electric field</button></div>
-    <label id="t-field-row">Field direction <output id="o-field"></output>
+    <h3 data-i18n>Tools</h3>
+    <div class="row"><button id="t-dipoles" data-i18n>Dipoles</button><button id="t-field" data-i18n>Electric field</button></div>
+    <label id="t-field-row"><span data-i18n>Field direction</span> <output id="o-field"></output>
       <input id="t-field-angle" type="range" min="0" max="345" step="15" value="0"></label>
-    <div class="label">Vibrate (motion exaggerated)</div>
+    <div class="label" data-i18n>Vibrate (motion exaggerated)</div>
     <div id="t-vib" class="row"></div>
-    <div class="label">Build from a formula</div>
-    <form id="f-form" class="row"><input id="f-input" placeholder="XeOF4, NH4+, SO4^2-" autocomplete="off"><button type="submit">Build</button></form>
+    <div class="label" data-i18n>Build from a formula</div>
+    <form id="f-form" class="row"><input id="f-input" placeholder="XeOF4, NH4+, SO4^2-" autocomplete="off"><button type="submit" data-i18n>Create</button></form>
     <div id="f-error"></div>
   </div>
 
   <div id="debug" class="panel">
-    <label>Pinch close <output id="o-close"></output>
+    <label><span data-i18n>Pinch close</span> <output id="o-close"></output>
       <input id="i-close" type="range" min="0.05" max="1" step="0.01" value="0.30"></label>
-    <label>Pinch release <output id="o-release"></output>
+    <label><span data-i18n>Pinch release</span> <output id="o-release"></output>
       <input id="i-release" type="range" min="0.05" max="1" step="0.01" value="0.45"></label>
-    <label>Smoothing <output id="o-smooth"></output>
+    <label><span data-i18n>Smoothing</span> <output id="o-smooth"></output>
       <input id="i-smooth" type="range" min="0" max="300" step="5" value="80"></label>
-    <label>Pixel size <output id="o-pixel"></output>
+    <label><span data-i18n>Pixel size</span> <output id="o-pixel"></output>
       <input id="i-pixel" type="range" min="0.02" max="0.12" step="0.005" value="0.04"></label>
   </div>
   <div id="legend" class="panel"></div>
@@ -191,11 +203,11 @@
     <div id="tut-count"></div>
     <div id="tut-title"></div>
     <p id="tut-text"></p>
-    <p id="tut-note" hidden>The camera is not available, so this step cannot be done by hand. Skip it, or allow the camera and reload.</p>
+    <p id="tut-note" hidden data-i18n>The camera is off or not available, so this step cannot be done by hand. Turn the camera on (top right), or skip this step.</p>
     <div id="tut-dots"></div>
     <div id="tut-actions">
-      <button id="tut-close">Close tutorial</button>
-      <button id="tut-back">Back</button>
+      <button id="tut-close" data-i18n>Close tutorial</button>
+      <button id="tut-back" data-i18n>Back</button>
       <button id="tut-skip">Skip step</button>
     </div>
   </div>
@@ -203,6 +215,7 @@
   <div id="preview">
     <video id="video" autoplay playsinline muted></video>
     <canvas id="overlay"></canvas>
+    <div id="preview-off" data-i18n>Camera off</div>
     <div id="flash"></div>
   </div>
   <div id="cursor"></div>

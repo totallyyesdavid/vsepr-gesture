@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { DomainRig } from '../domainRig.js';
 import { element } from '../elements.js';
 import { formulaHTML } from '../ui.js';
+import { t as tr } from '../i18n.js';
 
 const $ = id => document.getElementById(id);
 const DEG = Math.PI / 180;
@@ -90,18 +91,21 @@ export function createMorphMode(ctx) {
     return { angles: rig.sync(domains), near, hasLone: t > 0.01 };
   }
 
+  const title = () => ui.setTitle(`${tr('Morph')} <span class="formula">${tr('lone pairs squeeze bond angles')}</span>`);
+
   return {
     viewAllowed: false,
     enter() {
       rig = new DomainRig();
       root.add(rig.group);
-      ui.setTitle('Morph <span class="formula">lone pairs squeeze bond angles</span>');
+      title();
     },
     exit() {
       root.remove(rig.group);
       rig.dispose();
       rig = null;
     },
+    relabel() { title(); },
     swipe(step) {
       target = THREE.MathUtils.clamp(Math.round(target) + step, 0, 2);
     },
@@ -109,14 +113,14 @@ export function createMorphMode(ctx) {
       const delta = target - t;
       t += Math.sign(delta) * Math.min(Math.abs(delta), SPEED * dt);
       $('m-slider').value = t;
-      $('m-play').textContent = Math.abs(target - t) > 0.001 ? 'Playing…' : t < 1.99 ? 'Play' : 'Play back';
+      $('m-play').textContent = Math.abs(target - t) > 0.001 ? tr('Playing…') : t < 1.99 ? tr('Play') : tr('Play back');
       panel.querySelectorAll('[data-stage]').forEach(btn => btn.classList.toggle('active', Math.abs(t - btn.dataset.stage) < 0.01));
 
       const { angles, near, hasLone } = frame();
       const angle = angles.length ? `${angles[0].toFixed(1)}°` : '—';
-      $('m-readout').textContent = `H–${near.el}–H angle: ${angle}`;
+      $('m-readout').textContent = tr('H–{el}–H angle: {angle}', { el: near.el, angle });
       ui.setLegend({ elements: [near.el, 'H'], hasLone });
-      ui.setInfo(`<h2>${formulaHTML(near.formula)}</h2><p class="hint">${near.text}</p>
+      ui.setInfo(`<h2>${formulaHTML(near.formula)}</h2><p class="hint">${tr(near.text)}</p>
         <dl>${STAGES.map(s => `<dt>${formulaHTML(s.formula)}</dt><dd>${s.angle}°${s === near ? ' ←' : ''}</dd>`).join('')}</dl>`);
     },
     state() { return { morphT: t }; },

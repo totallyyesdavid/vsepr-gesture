@@ -1,4 +1,5 @@
 // Builds a molecule from a formula with VSEPR rules: one central atom, ideal angles, estimated bond lengths.
+import { t } from './i18n.js';
 import { ELEMENTS } from './elements.js';
 import { DOMAIN_DIRECTIONS, ELECTRON_GEOMETRY, shapeName } from './vsepr.js';
 import { molecule } from './molecules.js';
@@ -27,11 +28,11 @@ export function parseFormula(input) {
   }
   s = s.replace(/^\[|\]$/g, '').replace(/\s/g, '');
   if (!/^([A-Z][a-z]?\d*)+$/.test(s)) {
-    throw new Error(`Could not read "${input}". Try SF4, NH4+ or SO4^2-.`);
+    throw new Error(t('Could not read "{input}". Try SF4, NH4+ or SO4^2-.', { input }));
   }
   const counts = new Map();
   for (const [, el, n] of s.matchAll(/([A-Z][a-z]?)(\d*)/g)) {
-    if (!ELEMENTS[el]) throw new Error(`${el} is not supported.`);
+    if (!ELEMENTS[el]) throw new Error(t('{el} is not supported.', { el }));
     counts.set(el, (counts.get(el) ?? 0) + (n ? Number(n) : 1));
   }
   return { body: s, counts, charge };
@@ -47,28 +48,28 @@ export function buildFromFormula(input) {
 
   // Central atom: appears once, not hydrogen, least electronegative of those.
   const candidates = [...counts].filter(([el, n]) => n === 1 && el !== 'H').map(([el]) => el);
-  if (!candidates.length) throw new Error('Needs one central atom: an element that appears once.');
+  if (!candidates.length) throw new Error(t('Needs one central atom: an element that appears once.'));
   const central = candidates.sort((a, b) => ELEMENTS[a].en - ELEMENTS[b].en)[0];
 
   const outer = [];
   for (const [el, n] of counts) {
     for (let k = 0; k < (el === central ? n - 1 : n); k++) outer.push(el);
   }
-  if (outer.length < 2) throw new Error('Needs at least two atoms around the central atom.');
+  if (outer.length < 2) throw new Error(t('Needs at least two atoms around the central atom.'));
 
   let used = 0;
   for (const el of outer) {
-    if (!LIGAND_ELECTRONS[el]) throw new Error(`${el} as an outer atom is not supported.`);
+    if (!LIGAND_ELECTRONS[el]) throw new Error(t('{el} as an outer atom is not supported.', { el }));
     used += LIGAND_ELECTRONS[el];
   }
   const free = ELEMENTS[central].valence - used - charge;
   if (free < 0) {
-    throw new Error(`${central} has too few electrons for these bonds. This molecule probably has more than one central atom.`);
+    throw new Error(t('{central} has too few electrons for these bonds. This molecule probably has more than one central atom.', { central }));
   }
   // An odd leftover electron still occupies a domain.
   const lone = Math.ceil(free / 2);
   const total = outer.length + lone;
-  if (total > 6) throw new Error(`${total} electron domains; only up to 6 are supported.`);
+  if (total > 6) throw new Error(t('{total} electron domains; only up to 6 are supported.', { total }));
 
   // Multiple-bonded atoms first, so e.g. the O of XeOF4 takes the slot opposite the lone pair.
   outer.sort((a, b) => LIGAND_ELECTRONS[b] - LIGAND_ELECTRONS[a]);

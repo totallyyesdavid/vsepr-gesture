@@ -4,6 +4,7 @@ import { BOND_HEX, LONE_PAIR_HEX } from './electrons.js';
 import { LONE_PAIR_LOBE_HEX } from './scene.js';
 import { axeNotation } from './vsepr.js';
 import { isPolar } from './polarity.js';
+import { t } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 
@@ -16,21 +17,25 @@ export function formulaHTML(formula, charge = 0) {
   return html;
 }
 
+export function domainsText(bonding, lone) {
+  return t(lone === 1 ? '{b} bonding, {l} lone pair' : '{b} bonding, {l} lone pairs', { b: bonding, l: lone });
+}
+
 export function moleculeInfoHTML(mol) {
   const bonding = mol.bonds.length;
   const lone = mol.lonePairs.length;
   const polar = isPolar(mol);
   const rows = [
-    ['VSEPR', axeNotation(bonding, lone)],
-    ['Domains', `${bonding} bonding, ${lone} lone pair${lone === 1 ? '' : 's'}`],
-    ['Electron geometry', mol.electronGeometry],
-    ['Shape', mol.shape],
-    ['Bond angles', mol.angles.map(a => `${a.value}°`).join(', ') + (mol.ideal ? ' (ideal)' : '')],
-    ['Polarity', polar ? 'Polar: the dipoles do not cancel' : 'Nonpolar: the dipoles cancel'],
+    [t('VSEPR'), axeNotation(bonding, lone)],
+    [t('Domains'), domainsText(bonding, lone)],
+    [t('Electron geometry'), t(mol.electronGeometry)],
+    [t('Shape'), t(mol.shape)],
+    [t('Bond angles'), mol.angles.map(a => `${a.value}°`).join(', ') + (mol.ideal ? ` ${t('(ideal)')}` : '')],
+    [t('Polarity'), polar ? t('Polar: the dipoles do not cancel') : t('Nonpolar: the dipoles cancel')],
   ];
-  if (mol.ideal) rows.push(['Note', 'Built from the formula: ideal angles, estimated bond lengths.']);
-  if (mol.note) rows.push(['', mol.note]);
-  return `<h2>${mol.ideal ? '' : `${mol.name} `}${formulaHTML(mol.formula, mol.charge)}</h2>
+  if (mol.ideal) rows.push([t('Note'), t('Built from the formula: ideal angles, estimated bond lengths.')]);
+  if (mol.note) rows.push(['', t(mol.note)]);
+  return `<h2>${mol.ideal ? '' : `${t(mol.name)} `}${formulaHTML(mol.formula, mol.charge)}</h2>
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 }
 
@@ -40,16 +45,17 @@ export function legendFor(mol) {
 
 function legendHTML({ elements, hasLone }, view) {
   const items = [];
+  const named = el => t('{name} ({el})', { name: t(element(el).name), el });
   if (view === 'electron') {
-    items.push(swatch(BOND_HEX, 'Bonding electrons (shared)'));
-    if (hasLone) items.push(swatch(LONE_PAIR_HEX, 'Lone pairs (nonbonding)'));
-    for (const el of elements) items.push(swatch(element(el).color, `${element(el).name} (${el}) core and shell`));
-    return `<h3>Electron cloud colors</h3><ul>${items.join('')}</ul>
-      <p>Brighter means more electron density. Shared electrons sit closer to the more electronegative atom.</p>`;
+    items.push(swatch(BOND_HEX, t('Bonding electrons (shared)')));
+    if (hasLone) items.push(swatch(LONE_PAIR_HEX, t('Lone pairs (nonbonding)')));
+    for (const el of elements) items.push(swatch(element(el).color, t('{atom} core and shell', { atom: named(el) })));
+    return `<h3>${t('Electron cloud colors')}</h3><ul>${items.join('')}</ul>
+      <p>${t('Brighter means more electron density. Shared electrons sit closer to the more electronegative atom.')}</p>`;
   }
-  for (const el of elements) items.push(swatch(element(el).color, `${element(el).name} (${el})`));
-  if (hasLone) items.push(swatch(LONE_PAIR_LOBE_HEX, 'Lone pair'));
-  return `<h3>Atom colors</h3><ul>${items.join('')}</ul>`;
+  for (const el of elements) items.push(swatch(element(el).color, named(el)));
+  if (hasLone) items.push(swatch(LONE_PAIR_LOBE_HEX, t('Lone pair')));
+  return `<h3>${t('Atom colors')}</h3><ul>${items.join('')}</ul>`;
 }
 
 export function createUI({ onMode, onView }) {
@@ -60,6 +66,7 @@ export function createUI({ onMode, onView }) {
 
   let legend = null;
   let view = 'stick';
+  let electronAllowed = true;
   // Skips DOM writes when nothing changed; modes call these every frame.
   const last = {};
   function setHTML(id, html) {
@@ -71,6 +78,11 @@ export function createUI({ onMode, onView }) {
     $('legend').hidden = !legend;
     if (legend) setHTML('legend', legendHTML(legend, view));
   }
+  function renderElectronTitle() {
+    const electron = viewButtons.find(b => b.dataset.view === 'electron');
+    electron.disabled = !electronAllowed;
+    electron.title = electronAllowed ? '' : t('Ball and stick only in this mode');
+  }
 
   return {
     setTitle(html) { setHTML('title', html); },
@@ -80,12 +92,11 @@ export function createUI({ onMode, onView }) {
     },
     // { elements, hasLone } or null to hide.
     setLegend(spec) { legend = spec; renderLegend(); },
-    showView(v, electronAllowed) {
+    showView(v, allowed) {
       view = v;
+      electronAllowed = allowed;
       viewButtons.forEach(b => b.classList.toggle('active', b.dataset.view === v));
-      const electron = viewButtons.find(b => b.dataset.view === 'electron');
-      electron.disabled = !electronAllowed;
-      electron.title = electronAllowed ? '' : 'Ball and stick only in this mode';
+      renderElectronTitle();
       renderLegend();
     },
     showMode(name) {
@@ -93,6 +104,11 @@ export function createUI({ onMode, onView }) {
       document.querySelectorAll('[data-mode-panel]').forEach(el => {
         el.hidden = el.dataset.modePanel !== name;
       });
+    },
+    // Redraw text that was built from the previous language.
+    relabel() {
+      renderLegend();
+      renderElectronTitle();
     },
   };
 }

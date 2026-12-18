@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { element } from './elements.js';
+import { t } from './i18n.js';
 import { perpendicular } from './vecutil.js';
 import { buildElectronCloud } from './electrons.js';
 import { bondDipoles, netDipole, partialCharges } from './polarity.js';
@@ -257,7 +258,11 @@ export function buildMolecule(mol) {
     const r0 = element(mol.atoms[0].el).radius + 0.08;
     const tip = dir.clone().multiplyScalar(r0 + Math.min(0.5 + 0.35 * net.length(), 1.3));
     polarity.add(makeArrow(dir.clone().multiplyScalar(r0), tip, NET_DIPOLE_HEX, 0.04));
-    polarity.add(makeLabel('net dipole', tip.clone().addScaledVector(dir, 0.2), 'dipole-label'));
+    const netLabel = makeLabel(t('net dipole'), tip.clone().addScaledVector(dir, 0.2), 'dipole-label');
+    // Retranslated by applyStatic when the language changes.
+    netLabel.element.dataset.i18n = '';
+    netLabel.element.dataset.en = 'net dipole';
+    polarity.add(netLabel);
   }
   partialCharges(mol).forEach((q, i) => {
     if (Math.abs(q) < 0.1) return;

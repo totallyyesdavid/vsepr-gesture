@@ -7,6 +7,7 @@ import { FingerPointer, toScreen } from './pointer.js';
 import { TwoHandController, fingerVAngle } from './twoHands.js';
 import { createUI } from './ui.js';
 import { Tutorial } from './tutorial.js';
+import { t, applyStatic, onLanguage, setLang } from './i18n.js';
 import { createExploreMode } from './modes/explore.js';
 import { createBuildMode } from './modes/build.js';
 import { createMorphMode } from './modes/morph.js';
@@ -17,10 +18,23 @@ const video = $('video');
 const overlay = $('overlay');
 const overlayCtx = overlay.getContext('2d');
 
-function setStatus(id, text, cls = '') {
+// Status values are kept as translation keys so they can be redrawn when the language changes.
+const statuses = {};
+function paintAllStatuses() {
+  Object.keys(statuses).forEach(paintStatus);
+}
+function paintStatus(id) {
+  const { key, cls, params, suffix } = statuses[id];
   const el = $(id);
-  el.textContent = text;
+  el.textContent = t(key, params) + suffix;
   el.className = cls;
+}
+function setStatus(id, key, cls = '', params = null, suffix = '') {
+  statuses[id] = { key, cls, params, suffix };
+  paintStatus(id);
+}
+for (const [id, key] of [['s-camera', 'starting'], ['s-model', 'loading'], ['s-hand', 'none'], ['s-pinch', 'no'], ['s-gesture', 'none'], ['s-fps', '0']]) {
+  setStatus(id, key);
 }
 
 let flashTimer = null;
@@ -95,6 +109,16 @@ const modes = {
   quiz: createQuizMode(ctx),
 };
 
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+onLanguage(() => {
+  paintAllStatuses();
+  paintCameraUI();
+  ui.relabel();
+  mode.relabel?.();
+  tutorial.relabel();
+});
+applyStatic();
+
 function setMode(name) {
   if (name === modeName) return;
   mode?.exit();
@@ -160,16 +184,28 @@ function stepReset(dt) {
 
 // Camera
 let cameraReady = false;
+let cameraBusy = false;
+let stream = null;
+
+function paintCameraUI() {
+  const button = $('camera-toggle');
+  button.textContent = cameraReady ? t('Camera: on') : t('Camera: off');
+  button.classList.toggle('active', cameraReady);
+  $('preview-off').hidden = cameraReady || cameraBusy;
+}
 
 async function startCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    setStatus('s-camera', 'not supported (use localhost)', 'bad');
-    tutorial.setCameraAvailable(false);
-    return;
-  }
-  setStatus('s-camera', 'requesting permission');
+  if (cameraBusy || cameraReady) return;
+  cameraBusy = true;
+  paintCameraUI();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus('s-camera', 'not supported (use localhost)', 'bad');
+      tutorial.setCameraAvailable(false);
+      return;
+    }
+    setStatus('s-camera', 'requesting permission');
+    stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 640, height: 480, facingMode: 'user' },
       audio: false,
     });
@@ -179,20 +215,41 @@ async function startCamera() {
     overlay.height = video.videoHeight;
     cameraReady = true;
     setStatus('s-camera', 'live', 'good');
+    tutorial.setCameraAvailable(true);
     stream.getVideoTracks()[0].addEventListener('ended', () => {
-      cameraReady = false;
-      setStatus('s-camera', 'stopped', 'bad');
+      if (stream) stopCamera('stopped');
     });
   } catch (err) {
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
     const messages = {
       NotAllowedError: 'permission denied',
       NotFoundError: 'no camera found',
       NotReadableError: 'camera in use by another app',
     };
-    setStatus('s-camera', messages[err.name] ?? `error: ${err.message}`, 'bad');
+    setStatus('s-camera', messages[err.name] ?? 'error: {message}', 'bad', { message: err.message });
     tutorial.setCameraAvailable(false);
+  } finally {
+    cameraBusy = false;
+    paintCameraUI();
   }
 }
+
+// Turns the camera off and lets go of anything the hands were holding.
+function stopCamera(status = 'off') {
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+  video.srcObject = null;
+  cameraReady = false;
+  overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+  releaseHands();
+  setStatus('s-camera', status, status === 'off' ? '' : 'bad');
+  for (const [id, key] of [['s-hand', 'none'], ['s-pinch', 'no'], ['s-gesture', 'none'], ['s-fps', '0']]) setStatus(id, key);
+  tutorial.setCameraAvailable(false);
+  paintCameraUI();
+}
+
+$('camera-toggle').addEventListener('click', () => (cameraReady ? stopCamera() : startCamera()));
 
 // Hand model
 const tracker = new HandTracker();
@@ -202,7 +259,7 @@ async function startTracker() {
   try {
     await tracker.init();
     trackerReady = true;
-    setStatus('s-model', `ready (${tracker.delegate})`, 'good');
+    setStatus('s-model', 'ready ({delegate})', 'good', { delegate: tracker.delegate });
   } catch (err) {
     console.error(err);
     setStatus('s-model', 'failed to load', 'bad');
@@ -226,6 +283,23 @@ function pinchPoint(landmarks) {
 }
 
 const NO_INPUT = { fingerV: null, handControl: false };
+
+// Same as every hand disappearing at once: ends pinches, drags, two-hand control and the pointer.
+function releaseHands() {
+  controller.update(null, 0.016, null);
+  twoHand.update(false, null, null, root, camera, 0.016, 0);
+  gestures.clear();
+  pointer.update(performance.now(), null, false);
+  if (grabbing) {
+    grabbing = false;
+    mode.release?.();
+  }
+  controller.unlock();
+  secondPinch.reset();
+  wasPinched = false;
+  handCount = 0;
+  primaryKey = null;
+}
 
 function trackHands(now, dt) {
   let hands = [];
@@ -280,12 +354,12 @@ function trackHands(now, dt) {
     if (g.event === 'swipe-right' || g.event === 'swipe-left') {
       const step = g.event === 'swipe-right' ? 1 : -1;
       mode.swipe?.(step);
-      flash(step > 0 ? 'Next →' : '← Previous');
+      flash(t(step > 0 ? 'Next →' : '← Previous'));
       tutorial.notify('swipe');
     }
     if (g.event === 'reset') {
       startReset();
-      flash('Reset');
+      flash(t('Reset'));
       tutorial.notify('reset');
     }
   } else {
@@ -301,9 +375,9 @@ function trackHands(now, dt) {
   overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
   for (const h of hands) drawHand(overlayCtx, h.landmarks, h === primary ? controller.pinched : secondPinched);
 
-  setStatus('s-hand', hands.length ? `${hands.length} detected` : 'none', hands.length ? 'good' : '');
+  setStatus('s-hand', hands.length ? '{n} detected' : 'none', hands.length ? 'good' : '', { n: hands.length });
   const ratio = controller.ratio === null ? '' : ` (${controller.ratio.toFixed(2)})`;
-  setStatus('s-pinch', (controller.pinched ? 'yes' : 'no') + ratio, controller.pinched ? 'good' : '');
+  setStatus('s-pinch', controller.pinched ? 'yes' : 'no', controller.pinched ? 'good' : '', null, ratio);
   setStatus('s-gesture', twoHand.active ? 'two-hand zoom' : grabbing ? 'dragging' : bothPointing ? 'finger V' : pose);
 
   return {

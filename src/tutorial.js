@@ -1,5 +1,7 @@
 // Step-by-step tutorial. Each step finishes when the user actually does the thing it asks for.
 
+import { t } from './i18n.js';
+
 const $ = id => document.getElementById(id);
 
 const STEPS = [
@@ -136,6 +138,10 @@ export class Tutorial {
     this.render();
   }
 
+  relabel() {
+    if (this.active) this.render();
+  }
+
   setCameraAvailable(ok) {
     this.cameraOk = ok;
     if (this.active) this.render();
@@ -173,12 +179,12 @@ export class Tutorial {
 
   render() {
     const step = STEPS[this.index];
-    $('tut-count').textContent = `Step ${this.index + 1} of ${STEPS.length}`;
-    $('tut-title').textContent = step.title;
-    $('tut-text').textContent = step.text;
+    $('tut-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
+    $('tut-title').textContent = t(step.title);
+    $('tut-text').textContent = t(step.text);
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
     $('tut-back').disabled = this.index === 0;
-    $('tut-skip').textContent = step.final ? 'Done' : 'Skip step';
+    $('tut-skip').textContent = step.final ? t('Done') : t('Skip step');
     $('tut-dots').innerHTML = STEPS.map((_, i) =>
       `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
   }

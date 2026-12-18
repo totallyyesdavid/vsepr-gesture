@@ -6,6 +6,7 @@ import { buildMolecule, makeArrow, makeLabel, setCSSVisible } from '../scene.js'
 import { VIBRATION_MODES, vibrationDisplacements } from '../vibrations.js';
 import { netDipole } from '../polarity.js';
 import { formulaHTML, moleculeInfoHTML, legendFor } from '../ui.js';
+import { t } from '../i18n.js';
 
 const $ = id => document.getElementById(id);
 // How quickly a polar molecule turns to line up with the field (1/s).
@@ -40,7 +41,7 @@ export function createExploreMode(ctx) {
   const pickerButtons = MOLECULES.map((mol, i) => {
     const button = document.createElement('button');
     button.innerHTML = formulaHTML(mol.formula);
-    button.title = mol.name;
+    button.title = t(mol.name);
     button.addEventListener('click', () => { custom = null; index = i; display(); });
     $('picker').appendChild(button);
     return button;
@@ -48,7 +49,8 @@ export function createExploreMode(ctx) {
 
   const vibButtons = ['Off', ...VIBRATION_MODES].map(name => {
     const button = document.createElement('button');
-    button.textContent = name;
+    button.textContent = t(name);
+    button.dataset.v = name;
     button.addEventListener('click', () => { vibration = name; applyVibration(); refreshTools(); });
     $('t-vib').appendChild(button);
     return button;
@@ -66,7 +68,7 @@ export function createExploreMode(ctx) {
     field = !field;
     showField(field);
     refreshTools();
-    if (field && netDipole(currentMol()).length() <= 0.05) ctx.flash('Nonpolar: the field cannot turn it');
+    if (field && netDipole(currentMol()).length() <= 0.05) ctx.flash(t('Nonpolar: the field cannot turn it'));
   });
   $('t-field-angle').addEventListener('input', e => {
     fieldAngle = (Number(e.target.value) * Math.PI) / 180;
@@ -102,7 +104,7 @@ export function createExploreMode(ctx) {
     $('t-field').classList.toggle('active', field);
     $('t-field-row').hidden = !field;
     $('o-field').textContent = `${Math.round((fieldAngle * 180) / Math.PI)}°`;
-    vibButtons.forEach(b => b.classList.toggle('active', b.textContent === vibration));
+    vibButtons.forEach(b => b.classList.toggle('active', b.dataset.v === vibration));
   }
 
   function display() {
@@ -117,7 +119,13 @@ export function createExploreMode(ctx) {
     root.add(handle.group);
     applyVibration();
     pickerButtons.forEach((b, i) => b.classList.toggle('active', !custom && i === index));
-    ui.setTitle(`${mol.ideal ? 'Built from formula' : mol.name} <span class="formula">${formulaHTML(mol.formula, mol.charge)}</span>`);
+    text();
+  }
+
+  // Everything that depends on the language; also called when the language changes.
+  function text() {
+    const mol = currentMol();
+    ui.setTitle(`${mol.ideal ? t('Built from formula') : t(mol.name)} <span class="formula">${formulaHTML(mol.formula, mol.charge)}</span>`);
     ui.setInfo(moleculeInfoHTML(mol));
     ui.setLegend(legendFor(mol));
   }
@@ -149,6 +157,12 @@ export function createExploreMode(ctx) {
       showField(false);
     },
     setView(v) { handle?.setView(v); },
+    relabel() {
+      pickerButtons.forEach((b, i) => { b.title = t(MOLECULES[i].name); });
+      vibButtons.forEach(b => { b.textContent = t(b.dataset.v); });
+      $('f-error').textContent = '';
+      if (handle) text();
+    },
     swipe(step) {
       custom = null;
       index = (index + step + MOLECULES.length) % MOLECULES.length;
