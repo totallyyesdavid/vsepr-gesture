@@ -93,7 +93,9 @@ export class Tutorial {
   // After Back, a step whose goal is already true (e.g. electron view is on) waits until it is undone and redone.
   hold = false;
 
-  constructor() {
+  // onFinish runs when the user presses the last step's button (not when the tutorial is closed early).
+  constructor({ onFinish } = {}) {
+    this.onFinish = onFinish;
     $('tut-skip').addEventListener('click', () => this.next());
     $('tut-back').addEventListener('click', () => this.back());
     $('tut-close').addEventListener('click', () => this.close());
@@ -122,6 +124,7 @@ export class Tutorial {
   next() {
     if (this.index >= STEPS.length - 1) {
       this.close();
+      this.onFinish?.();
       return;
     }
     this.index++;
@@ -184,7 +187,7 @@ export class Tutorial {
     $('tut-text').textContent = t(step.text);
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
     $('tut-back').disabled = this.index === 0;
-    $('tut-skip').textContent = step.final ? t('Done') : t('Skip step');
+    $('tut-skip').textContent = step.final ? t('Start panel tour') : t('Skip step');
     $('tut-dots').innerHTML = STEPS.map((_, i) =>
       `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
   }

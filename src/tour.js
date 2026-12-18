@@ -1,0 +1,110 @@
+// A short guided tour of the side panels: the page is dimmed, one panel is lit up, and a card explains it.
+import { t } from './i18n.js';
+
+const $ = id => document.getElementById(id);
+
+const STEPS = [
+  {
+    target: 'tools',
+    title: 'Tools panel',
+    text: 'Dipoles shows an arrow for each bond\'s pull and one for the whole molecule. Electric field adds charged plates that turn polar molecules to line up. Vibrate makes the atoms move. Type any formula and press Create to build it.',
+  },
+  {
+    target: 'info',
+    title: 'Info panel',
+    text: 'Shows the VSEPR notation (like AX2E2), how many bonding and lone-pair domains there are, the electron geometry, the shape, the bond angles and whether the molecule is polar. It updates with every molecule.',
+  },
+  {
+    target: 'debug',
+    title: 'Settings sliders',
+    text: 'Pinch close sets how tightly you pinch to grab, and Pinch release how far you open to let go (keep it higher than close). Smoothing makes rotation steadier but slower. Pixel size sets how blocky the electron cloud looks.',
+  },
+];
+
+const PAD = 8; // space between a lit-up panel and its outline
+const GAP = 16; // space between the panel and the card
+const EDGE = 12; // minimum distance from the window edge
+
+export class Tour {
+  index = -1;
+
+  // beforeStart runs first, so the caller can bring up the screen where the panels are visible.
+  constructor({ beforeStart } = {}) {
+    this.beforeStart = beforeStart;
+    $('tour-next').addEventListener('click', () => this.next());
+    $('tour-back').addEventListener('click', () => this.back());
+    $('tour-skip').addEventListener('click', () => this.close());
+    window.addEventListener('resize', () => this.place());
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.active) this.close();
+    });
+  }
+
+  get active() {
+    return this.index >= 0;
+  }
+
+  start() {
+    this.beforeStart?.();
+    this.index = 0;
+    $('tour').hidden = false;
+    this.render();
+  }
+
+  close() {
+    this.index = -1;
+    $('tour').hidden = true;
+  }
+
+  next() {
+    if (this.index >= STEPS.length - 1) this.close();
+    else {
+      this.index++;
+      this.render();
+    }
+  }
+
+  back() {
+    if (this.index <= 0) return;
+    this.index--;
+    this.render();
+  }
+
+  relabel() {
+    if (this.active) this.render();
+  }
+
+  render() {
+    const step = STEPS[this.index];
+    const last = this.index === STEPS.length - 1;
+    $('tour-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
+    $('tour-title').textContent = t(step.title);
+    $('tour-text').textContent = t(step.text);
+    $('tour-back').disabled = this.index === 0;
+    $('tour-next').textContent = last ? t('Done') : t('Next');
+    $('tour-dots').innerHTML = STEPS.map((_, i) =>
+      `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
+    this.place();
+  }
+
+  // Lights up the panel and puts the card on whichever side has room.
+  place() {
+    if (!this.active) return;
+    const r = $(STEPS[this.index].target).getBoundingClientRect();
+    const spot = $('tour-spot').style;
+    spot.left = `${r.left - PAD}px`;
+    spot.top = `${r.top - PAD}px`;
+    spot.width = `${r.width + 2 * PAD}px`;
+    spot.height = `${r.height + 2 * PAD}px`;
+
+    const card = $('tour-card');
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    let left = r.right + PAD + GAP;
+    if (left + width > window.innerWidth - EDGE) left = r.left - PAD - GAP - width;
+    left = Math.min(Math.max(left, EDGE), window.innerWidth - width - EDGE);
+    const top = Math.min(Math.max(r.top, EDGE), window.innerHeight - height - EDGE);
+    card.style.left = `${left}px`;
+    card.style.top = `${top}px`;
+  }
+}

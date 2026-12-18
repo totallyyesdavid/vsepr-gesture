@@ -7,6 +7,7 @@ import { FingerPointer, toScreen } from './pointer.js';
 import { TwoHandController, fingerVAngle } from './twoHands.js';
 import { createUI } from './ui.js';
 import { Tutorial } from './tutorial.js';
+import { Tour } from './tour.js';
 import { t, applyStatic, onLanguage, setLang } from './i18n.js';
 import { createExploreMode } from './modes/explore.js';
 import { createBuildMode } from './modes/build.js';
@@ -83,7 +84,9 @@ Object.values(inputs).forEach(input => input.addEventListener('input', () => syn
 syncSettings();
 
 // Modes
-const tutorial = new Tutorial();
+// The tour needs Explore, where the Tools and info panels are visible.
+const tour = new Tour({ beforeStart: () => setMode('explore') });
+const tutorial = new Tutorial({ onFinish: () => tour.start() });
 let view = 'stick';
 let mode = null;
 let modeName = null;
@@ -116,6 +119,7 @@ onLanguage(() => {
   ui.relabel();
   mode.relabel?.();
   tutorial.relabel();
+  tour.relabel();
 });
 applyStatic();
 

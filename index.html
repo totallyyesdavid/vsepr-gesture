@@ -119,6 +119,21 @@
     #tut-dots span.now { background: #e8e8e8; }
     #tut-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
+    /* Panel tour: a dimmed page with one panel lit up and a card beside it. */
+    #tour { position: fixed; inset: 0; z-index: 20; }
+    #tour-spot { position: fixed; border-radius: 10px; outline: 2px solid #e8e8e8; pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.72); transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s; }
+    #tour-card { position: fixed; width: 340px; box-sizing: border-box; padding: 16px 20px; background: rgba(10,12,16,0.97);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; }
+    #tour-count { color: #9aa3b2; font-size: 15px; }
+    #tour-title { margin: 4px 0 8px; font-size: 24px; font-weight: 600; }
+    #tour-text { margin: 0; font-size: 17px; line-height: 1.5; }
+    #tour-dots { display: flex; gap: 5px; margin-top: 14px; }
+    #tour-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+    #tour-dots span.past { background: #7ee787; }
+    #tour-dots span.now { background: #e8e8e8; }
+    #tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
     /* Fingertip cursor: a ring that fills as you hold it over a button. */
     #cursor { position: fixed; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
       z-index: 50; display: none;
@@ -224,6 +239,20 @@
     <canvas id="overlay"></canvas>
     <div id="preview-off" data-i18n>Camera off</div>
     <div id="flash"></div>
+  </div>
+  <div id="tour" hidden>
+    <div id="tour-spot"></div>
+    <div id="tour-card">
+      <div id="tour-count"></div>
+      <div id="tour-title"></div>
+      <p id="tour-text"></p>
+      <div id="tour-dots"></div>
+      <div id="tour-actions">
+        <button id="tour-skip" data-i18n>Skip tour</button>
+        <button id="tour-back" data-i18n>Back</button>
+        <button id="tour-next"></button>
+      </div>
+    </div>
   </div>
   <div id="cursor"></div>
 
