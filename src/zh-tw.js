@@ -1,5 +1,5 @@
-// Traditional Chinese (Taiwan wording), generated from zh.js with a character map and a few term overrides.
-// Same keys as zh.js. Edit here for wording fixes.
+// Traditional Chinese (Taiwan wording). The key is the English text exactly as it appears in the code or page;
+// {name} placeholders are filled in by t(). Edit here for wording fixes.
 export const ZH_TW = {
   "Explore": "探索",
   "Build": "搭建",

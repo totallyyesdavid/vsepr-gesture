@@ -1,12 +1,11 @@
-// English text is the key; the Chinese dictionaries live in zh.js (Simplified) and zh-tw.js (Traditional).
+// English text is the key; the Traditional Chinese dictionary lives in zh-tw.js.
 // A missing translation shows the English.
-import { ZH } from './zh.js';
 import { ZH_TW } from './zh-tw.js';
 
 const STORAGE_KEY = 'vsepr-gesture-lang';
 const listeners = [];
-const DICTIONARIES = { zh: ZH, 'zh-TW': ZH_TW };
-const HTML_LANG = { en: 'en', zh: 'zh-CN', 'zh-TW': 'zh-TW' };
+const DICTIONARIES = { 'zh-TW': ZH_TW };
+const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW' };
 
 function initialLang() {
   try {
@@ -16,8 +15,7 @@ function initialLang() {
     // Storage can be blocked (private mode); fall through to the browser language.
   }
   const browser = navigator.language?.toLowerCase() ?? '';
-  if (/^zh-(tw|hk|mo|hant)/.test(browser)) return 'zh-TW';
-  return browser.startsWith('zh') ? 'zh' : 'en';
+  return browser.startsWith('zh') ? 'zh-TW' : 'en';
 }
 
 let lang = initialLang();
