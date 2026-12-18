@@ -1,17 +1,23 @@
-// English text is the key; the Chinese dictionary lives in zh.js. A missing translation shows the English.
+// English text is the key; the Chinese dictionaries live in zh.js (Simplified) and zh-tw.js (Traditional).
+// A missing translation shows the English.
 import { ZH } from './zh.js';
+import { ZH_TW } from './zh-tw.js';
 
 const STORAGE_KEY = 'vsepr-gesture-lang';
 const listeners = [];
+const DICTIONARIES = { zh: ZH, 'zh-TW': ZH_TW };
+const HTML_LANG = { en: 'en', zh: 'zh-CN', 'zh-TW': 'zh-TW' };
 
 function initialLang() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'zh') return saved;
+    if (saved in HTML_LANG) return saved;
   } catch {
     // Storage can be blocked (private mode); fall through to the browser language.
   }
-  return navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const browser = navigator.language?.toLowerCase() ?? '';
+  if (/^zh-(tw|hk|mo|hant)/.test(browser)) return 'zh-TW';
+  return browser.startsWith('zh') ? 'zh' : 'en';
 }
 
 let lang = initialLang();
@@ -22,8 +28,9 @@ export const getLang = () => lang;
 export const missingTranslations = new Set();
 
 export function t(text, params) {
-  if (lang === 'zh' && !(text in ZH) && /[A-Za-z]{3}/.test(text)) missingTranslations.add(text);
-  let s = lang === 'zh' ? ZH[text] ?? text : text;
+  const dictionary = DICTIONARIES[lang];
+  if (dictionary && !(text in dictionary) && /[A-Za-z]{3}/.test(text)) missingTranslations.add(text);
+  let s = dictionary ? dictionary[text] ?? text : text;
   if (params) s = s.replace(/\{(\w+)\}/g, (match, key) => (key in params ? params[key] : match));
   return s;
 }
@@ -39,7 +46,7 @@ export function applyStatic(root = document) {
     el.dataset.enPlaceholder ??= el.getAttribute('placeholder');
     el.setAttribute('placeholder', t(el.dataset.enPlaceholder));
   });
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.lang = HTML_LANG[lang];
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
 }
 

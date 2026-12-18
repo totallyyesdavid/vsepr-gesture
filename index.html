@@ -77,10 +77,12 @@
     #q-live { font-size: 18px; }
     #q-result p { margin: 6px 0 0; }
 
-    #topright { position: fixed; top: 16px; right: 16px; width: 260px; display: flex; gap: 8px; justify-content: flex-end; z-index: 5; }
+    #topright { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; justify-content: flex-end; z-index: 5; }
     #langtoggle { display: flex; }
+    #langtoggle button { border-radius: 0; }
+    #langtoggle button + button { border-left: 0; }
     #langtoggle button:first-child { border-radius: 5px 0 0 5px; }
-    #langtoggle button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
+    #langtoggle button:last-child { border-radius: 0 5px 5px 0; }
     #debug { top: 64px; right: 16px; width: 260px; }
     #debug label { display: block; margin: 6px 0; }
     #debug input { width: 100%; }
@@ -137,7 +139,7 @@
   <div id="topright">
     <button id="camera-toggle"></button>
     <div id="langtoggle">
-      <button data-lang="en">English</button><button data-lang="zh">中文</button>
+      <button data-lang="en">English</button><button data-lang="zh">简体</button><button data-lang="zh-TW">繁體</button>
     </div>
   </div>
 
