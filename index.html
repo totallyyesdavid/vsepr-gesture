@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vsepr-gesture</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs"
+    }
+  }
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #15171c; color: #e8e8e8;
+      font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    [hidden] { display: none !important; }
+    #viewport { position: fixed; inset: 0; }
+    .panel { position: fixed; padding: 10px 14px; background: rgba(0,0,0,0.6); border-radius: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .label { color: #9aa3b2; font-size: 14px; margin-right: 4px; }
+    .hint { color: #b8c0cc; font-size: 15px; margin: 8px 0 0; }
+    .good { color: #7ee787; }
+    .bad { color: #ff7b72; }
+
+    button { font: inherit; color: #e8e8e8; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+    button:hover { background: rgba(255,255,255,0.16); }
+    button.active { background: #e8e8e8; color: #15171c; border-color: #e8e8e8; }
+    button:disabled { opacity: 0.4; cursor: default; }
+    button.dwell-target { outline: 3px solid #7ee787; outline-offset: 1px; }
+    button.right { background: #1f6f3a; border-color: #7ee787; opacity: 1; }
+    button.wrong { background: #7a2b2b; border-color: #ff7b72; opacity: 1; }
+    input[type=text], input:not([type]) { font: inherit; color: #e8e8e8; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; padding: 6px 10px; }
+
+    #top { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); text-align: center; display: grid; gap: 6px; }
+    #title { font-size: 22px; }
+    #title .formula { color: #9aa3b2; }
+    #modetabs button { font-size: 17px; min-width: 84px; }
+
+    #status { top: 16px; left: 16px; margin: 0; list-style: none; font-variant-numeric: tabular-nums; }
+    #status b { display: inline-block; width: 72px; font-weight: 600; color: #9aa3b2; }
+    #status .bad { color: #ff7b72; }
+    #status .good { color: #7ee787; }
+
+    #tools { top: 200px; left: 16px; width: 300px; display: grid; gap: 8px; }
+    #tools h3, #legend h3 { margin: 0; font-size: 17px; font-weight: 600; }
+    #tools .row { justify-content: flex-start; }
+    #tools label { display: block; }
+    #tools label input { width: 100%; }
+    #tools output { float: right; }
+    #f-form input { flex: 1; min-width: 0; }
+    #f-error { color: #ff7b72; font-size: 14px; }
+
+    #info { left: 16px; bottom: 16px; width: 300px; max-height: 40vh; overflow: auto; }
+    #info h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+    #info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+    #info dt { color: #9aa3b2; }
+    #info dd { margin: 0; }
+
+    #bottom { position: fixed; bottom: 16px; left: 348px; right: 312px; display: flex; justify-content: center; }
+    #bottom > .panel { position: static; display: grid; gap: 8px; }
+    #picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    #picker button { font-size: 17px; min-width: 56px; }
+    #morph-panel input { width: 100%; }
+    #m-readout { text-align: center; font-size: 22px; font-weight: 600; color: #ffd866; }
+    #quiz-panel button { font-size: 17px; }
+    #q-slider { width: 220px; }
+
+    /* Left column: the Tools panel that sits here in Explore is hidden in Quiz. */
+    #quiz-card { left: 16px; top: 200px; width: 300px; text-align: center; }
+    .q-kind { color: #9aa3b2; }
+    .q-formula { font-size: 40px; font-weight: 600; }
+    #q-live { font-size: 18px; }
+    #q-result p { margin: 6px 0 0; }
+
+    #debug { top: 16px; right: 16px; width: 260px; }
+    #debug label { display: block; margin: 6px 0; }
+    #debug input { width: 100%; }
+    #debug output { float: right; font-variant-numeric: tabular-nums; }
+
+    #legend { top: 250px; right: 16px; width: 260px; }
+    #legend ul { margin: 8px 0 0; padding: 0; list-style: none; }
+    #legend li { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+    #legend i { width: 14px; height: 14px; flex: none; }
+    #legend p { margin: 8px 0 0; color: #9aa3b2; font-size: 14px; }
+
+    #preview { position: fixed; right: 16px; bottom: 16px; width: 280px; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #000; }
+    #preview video, #preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    #flash { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 18px; font-weight: 600;
+      text-shadow: 0 0 4px #000; opacity: 0; transition: opacity 0.3s; }
+    #flash.show { opacity: 1; transition: none; }
+
+    #tutorial { position: fixed; left: 50%; top: 150px; transform: translateX(-50%); width: min(560px, calc(100vw - 620px));
+      min-width: 360px; padding: 18px 22px; background: rgba(10,12,16,0.94); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; transition: border-color 0.2s; z-index: 10; }
+    #tutorial.step-done { border-color: #7ee787; }
+    #tut-count { color: #9aa3b2; font-size: 15px; }
+    #tut-title { margin: 4px 0 8px; font-size: 26px; font-weight: 600; }
+    #tutorial.step-done #tut-title { color: #7ee787; }
+    #tut-text { margin: 0; font-size: 19px; line-height: 1.5; }
+    #tut-note { margin: 10px 0 0; color: #ff7b72; font-size: 16px; }
+    #tut-dots { display: flex; gap: 5px; margin-top: 14px; }
+    #tut-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+    #tut-dots span.past { background: #7ee787; }
+    #tut-dots span.now { background: #e8e8e8; }
+    #tut-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* Fingertip cursor: a ring that fills as you hold it over a button. */
+    #cursor { position: fixed; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
+      z-index: 50; display: none;
+      background: conic-gradient(#7ee787 calc(var(--p, 0) * 360deg), rgba(255,255,255,0.35) 0);
+      -webkit-mask: radial-gradient(circle, transparent 13px, #000 14px); mask: radial-gradient(circle, transparent 13px, #000 14px); }
+    #cursor.idle { opacity: 0.35; }
+
+    .angle-label { color: #ffd866; font-size: 18px; font-weight: 600; text-shadow: 0 0 4px #000; }
+    .atom-label { color: #fff; font-size: 18px; font-weight: 700; pointer-events: none;
+      text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000; }
+    .charge-label { font-size: 18px; font-weight: 700; text-shadow: 0 0 4px #000; }
+    .charge-label.plus { color: #79c0ff; }
+    .charge-label.minus { color: #ff7b72; }
+    .dipole-label { color: #ff8f8f; font-size: 15px; font-weight: 600; text-shadow: 0 0 4px #000; }
+    .plate-label { color: #e8e8e8; font-size: 30px; font-weight: 700; text-shadow: 0 0 6px #000; }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <div id="top">
+    <div id="title"></div>
+    <div id="modetabs" class="row">
+      <button data-mode="explore">Explore</button>
+      <button data-mode="build">Build</button>
+      <button data-mode="morph">Morph</button>
+      <button data-mode="quiz">Quiz</button>
+    </div>
+    <div id="viewtoggle" class="row">
+      <button data-view="stick">Ball and stick</button>
+      <button data-view="electron">Electron cloud</button>
+      <button id="tut-open">Tutorial</button>
+    </div>
+  </div>
+
+  <ul id="status" class="panel">
+    <li><b>Camera</b> <span id="s-camera">starting</span></li>
+    <li><b>Model</b> <span id="s-model">loading</span></li>
+    <li><b>Hands</b> <span id="s-hand">none</span></li>
+    <li><b>Pinch</b> <span id="s-pinch">no</span></li>
+    <li><b>Gesture</b> <span id="s-gesture">none</span></li>
+    <li><b>FPS</b> <span id="s-fps">0</span></li>
+  </ul>
+
+  <div id="tools" class="panel" data-mode-panel="explore">
+    <h3>Tools</h3>
+    <div class="row"><button id="t-dipoles">Dipoles</button><button id="t-field">Electric field</button></div>
+    <label id="t-field-row">Field direction <output id="o-field"></output>
+      <input id="t-field-angle" type="range" min="0" max="345" step="15" value="0"></label>
+    <div class="label">Vibrate (motion exaggerated)</div>
+    <div id="t-vib" class="row"></div>
+    <div class="label">Build from a formula</div>
+    <form id="f-form" class="row"><input id="f-input" placeholder="XeOF4, NH4+, SO4^2-" autocomplete="off"><button type="submit">Build</button></form>
+    <div id="f-error"></div>
+  </div>
+
+  <div id="debug" class="panel">
+    <label>Pinch close <output id="o-close"></output>
+      <input id="i-close" type="range" min="0.05" max="1" step="0.01" value="0.30"></label>
+    <label>Pinch release <output id="o-release"></output>
+      <input id="i-release" type="range" min="0.05" max="1" step="0.01" value="0.45"></label>
+    <label>Smoothing <output id="o-smooth"></output>
+      <input id="i-smooth" type="range" min="0" max="300" step="5" value="80"></label>
+    <label>Pixel size <output id="o-pixel"></output>
+      <input id="i-pixel" type="range" min="0.02" max="0.12" step="0.005" value="0.04"></label>
+  </div>
+  <div id="legend" class="panel"></div>
+
+  <div id="info" class="panel"></div>
+
+  <div id="bottom">
+    <div id="picker" data-mode-panel="explore"></div>
+    <div id="build-panel" class="panel" data-mode-panel="build"></div>
+    <div id="morph-panel" class="panel" data-mode-panel="morph"></div>
+    <div id="quiz-panel" class="panel" data-mode-panel="quiz"></div>
+  </div>
+  <div id="quiz-card" class="panel" data-mode-panel="quiz"></div>
+
+  <div id="tutorial" hidden>
+    <div id="tut-count"></div>
+    <div id="tut-title"></div>
+    <p id="tut-text"></p>
+    <p id="tut-note" hidden>The camera is not available, so this step cannot be done by hand. Skip it, or allow the camera and reload.</p>
+    <div id="tut-dots"></div>
+    <div id="tut-actions">
+      <button id="tut-close">Close tutorial</button>
+      <button id="tut-back">Back</button>
+      <button id="tut-skip">Skip step</button>
+    </div>
+  </div>
+
+  <div id="preview">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div id="flash"></div>
+  </div>
+  <div id="cursor"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
