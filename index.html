@@ -39,7 +39,10 @@
     #top { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); text-align: center; display: grid; gap: 6px; }
     #title { font-size: 22px; }
     #title .formula { color: #9aa3b2; }
-    #modetabs button { font-size: 17px; min-width: 84px; }
+    /* Mode tabs, view toggle and Tutorial share one row. */
+    #buttonbar { display: flex; gap: 18px; justify-content: center; flex-wrap: nowrap; }
+    #buttonbar .row { flex-wrap: nowrap; }
+    #buttonbar button { font-size: 17px; white-space: nowrap; }
 
     #status { top: 16px; left: 16px; margin: 0; list-style: none; font-variant-numeric: tabular-nums; }
     #status b { display: inline-block; width: 72px; font-weight: 600; color: #9aa3b2; }
@@ -101,7 +104,7 @@
       text-shadow: 0 0 4px #000; opacity: 0; transition: opacity 0.3s; }
     #flash.show { opacity: 1; transition: none; }
 
-    #tutorial { position: fixed; left: 50%; top: 150px; transform: translateX(-50%); width: min(560px, calc(100vw - 620px));
+    #tutorial { position: fixed; left: 50%; top: 110px; transform: translateX(-50%); width: min(560px, calc(100vw - 620px));
       min-width: 360px; padding: 18px 22px; background: rgba(10,12,16,0.94); border: 1px solid rgba(255,255,255,0.18);
       border-radius: 8px; transition: border-color 0.2s; z-index: 10; }
     #tutorial.step-done { border-color: #7ee787; }
@@ -145,6 +148,7 @@
 
   <div id="top">
     <div id="title"></div>
+    <div id="buttonbar">
     <div id="modetabs" class="row">
       <button data-mode="explore" data-i18n>Explore</button>
       <button data-mode="build" data-i18n>Build</button>
@@ -155,6 +159,7 @@
       <button data-view="stick" data-i18n>Ball and stick</button>
       <button data-view="electron" data-i18n>Electron cloud</button>
       <button id="tut-open" data-i18n>Tutorial</button>
+    </div>
     </div>
   </div>
 
