@@ -8,6 +8,7 @@ import { TwoHandController, fingerVAngle } from './twoHands.js';
 import { createUI } from './ui.js';
 import { Tutorial } from './tutorial.js';
 import { Tour } from './tour.js';
+import { MOLECULES } from './molecules.js';
 import { t, applyStatic, onLanguage, setLang } from './i18n.js';
 import { createExploreMode } from './modes/explore.js';
 import { createBuildMode } from './modes/build.js';
@@ -85,7 +86,14 @@ syncSettings();
 
 // Modes
 // The tour needs Explore, where the Tools and info panels are visible.
-const tour = new Tour({ beforeStart: () => setMode('explore') });
+const tour = new Tour({
+  beforeStart: () => setMode('explore'),
+  onStep: step => {
+    if (step.mol) $('picker').children[MOLECULES.findIndex(m => m.id === step.mol)].click();
+    if (step.view) setView(step.view);
+  },
+});
+$('lesson-open').addEventListener('click', () => tour.startLesson());
 const tutorial = new Tutorial({ onFinish: () => tour.start() });
 let view = 'stick';
 let mode = null;
