@@ -111,7 +111,8 @@
     #tut-count { color: #9aa3b2; font-size: 15px; }
     #tut-title { margin: 4px 0 8px; font-size: 26px; font-weight: 600; }
     #tutorial.step-done #tut-title { color: #7ee787; }
-    #tut-text { margin: 0; font-size: 19px; line-height: 1.5; }
+    #tut-text { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.5; }
+    #tut-text li { margin: 4px 0; }
     #tut-note { margin: 10px 0 0; color: #ff7b72; font-size: 16px; }
     #tut-dots { display: flex; gap: 5px; margin-top: 14px; }
     #tut-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
@@ -282,7 +283,7 @@
   <div id="tutorial" hidden>
     <div id="tut-count"></div>
     <div id="tut-title"></div>
-    <p id="tut-text"></p>
+    <ul id="tut-text"></ul>
     <p id="tut-note" hidden data-i18n>The camera is off or not available, so this step cannot be done by hand. Turn the camera on (top right), or skip this step.</p>
     <div id="tut-dots"></div>
     <div id="tut-actions">

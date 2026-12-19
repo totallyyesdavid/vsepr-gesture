@@ -4,9 +4,11 @@
 const FINGERS = [[6, 8], [10, 12], [14, 16], [18, 20]];
 const PALM_CENTER = 9;
 
-const SWIPE_WINDOW_MS = 500;
-const SWIPE_DISTANCE = 0.18; // fraction of the preview width
-const SWIPE_COOLDOWN_MS = 800;
+const SWIPE_WINDOW_MS = 450;
+const SWIPE_DISTANCE = 0.24; // fraction of the preview width
+const SWIPE_COOLDOWN_MS = 1200;
+// Letting go of a pinch moves the hand too; that must not count as a swipe.
+const AFTER_PINCH_QUIET_MS = 700;
 const FIST_HOLD_MS = 700;
 
 function distFromWrist(world, i) {
@@ -45,23 +47,25 @@ export class GestureDetector {
   cooldownUntil = 0;
   fistSince = null;
   fistFired = false;
+  lastPinchAt = -Infinity;
 
   // Returns { pose, event } where event is 'swipe-left', 'swipe-right', 'reset' or null.
   update(now, landmarks, world, pinched) {
     const pose = handPose(world, pinched);
     let event = null;
+    if (pinched) this.lastPinchAt = now;
 
     // Mirrored x, so "right" means right in the preview the user is looking at.
     this.history.push({ t: now, x: 1 - landmarks[PALM_CENTER].x, y: landmarks[PALM_CENTER].y, open: swipeReady(world, pinched) });
     while (this.history.length && this.history[0].t < now - SWIPE_WINDOW_MS) this.history.shift();
 
-    if (now >= this.cooldownUntil && swipeReady(world, pinched) && this.history.length >= 4) {
+    if (now >= this.cooldownUntil && now - this.lastPinchAt > AFTER_PINCH_QUIET_MS && swipeReady(world, pinched) && this.history.length >= 4) {
       const first = this.history[0];
       const last = this.history[this.history.length - 1];
       const dx = last.x - first.x;
       const dy = last.y - first.y;
       const openShare = this.history.filter(h => h.open).length / this.history.length;
-      if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dy) < Math.abs(dx) * 0.9 && openShare >= 0.5) {
+      if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dy) < Math.abs(dx) * 0.7 && openShare >= 0.7) {
         event = dx > 0 ? 'swipe-right' : 'swipe-left';
         this.history = [];
         this.cooldownUntil = now + SWIPE_COOLDOWN_MS;

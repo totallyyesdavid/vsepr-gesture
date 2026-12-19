@@ -7,55 +7,84 @@ const $ = id => document.getElementById(id);
 const STEPS = [
   {
     title: 'Show your hand',
-    text: 'Hold one hand up in front of the camera, palm facing the screen. Dots and lines appear on it in the preview at the bottom right.',
+    bullets: [
+      'Hold one hand up in front of the camera, palm facing the screen.',
+      'Dots and lines appear on it in the preview at the bottom right.',
+    ],
     needsCamera: true,
     done: s => s.hand,
   },
   {
     title: 'Pinch to grab',
-    text: 'Touch your thumb tip to your index fingertip. The lines on your hand turn green while you hold the molecule.',
+    bullets: [
+      'Touch your thumb tip to your index fingertip.',
+      'The lines on your hand turn green while you hold the molecule.',
+    ],
     needsCamera: true,
     done: s => s.pinched,
   },
   {
     title: 'Turn your hand to rotate',
-    text: 'Keep pinching and turn your wrist. The molecule follows your hand. Open your fingers to let go; it stays where you left it.',
+    bullets: [
+      'Keep pinching and turn your wrist. The molecule follows your hand.',
+      'Open your fingers to let go. It stays where you left it.',
+    ],
     needsCamera: true,
     done: (s, start) => s.rotation.angleTo(start.rotation) > (40 * Math.PI) / 180,
   },
   {
     title: 'Move closer or farther to zoom',
-    text: 'Pinch again, then move your hand toward the camera to zoom in, or away from it to zoom out.',
+    bullets: [
+      'Pinch again.',
+      'Move your hand toward the camera to zoom in, or away from it to zoom out.',
+    ],
     needsCamera: true,
     done: (s, start) => Math.abs(s.scale / start.scale - 1) > 0.2,
   },
   {
     title: 'Use both hands',
-    text: 'Pinch with both hands at once. Pull them apart to zoom, or turn them like a steering wheel to twist the molecule.',
+    bullets: [
+      'Pinch with both hands at once.',
+      'Pull them apart to zoom.',
+      'Turn them like a steering wheel to twist the molecule.',
+    ],
     needsCamera: true,
     event: 'twohand',
   },
   {
     title: 'Point to press buttons',
-    text: 'Point with only your index finger (other fingers curled). A ring follows your fingertip. Hold it on a button for about a second to press it. Try "Electron cloud" at the top.',
+    bullets: [
+      'Point with only your index finger, other fingers curled.',
+      'A ring follows your fingertip.',
+      'Hold it on a button for about a second to press it. Try "Electron cloud" at the top.',
+    ],
     needsCamera: true,
     event: 'dwell',
   },
   {
     title: 'Swipe to change molecule',
-    text: 'Open your hand flat, fingers spread, and swipe quickly left or right across the camera view.',
+    bullets: [
+      'Open your hand flat, fingers spread.',
+      'Swipe quickly left or right across the camera view.',
+    ],
     needsCamera: true,
     event: 'swipe',
   },
   {
     title: 'Make a fist to reset',
-    text: 'Close your hand into a fist and hold it for about a second. The molecule turns back to its starting view.',
+    bullets: [
+      'Close your hand into a fist and hold it for about a second.',
+      'The molecule turns back to its starting view.',
+    ],
     needsCamera: true,
     event: 'reset',
   },
   {
     title: 'Want to explore more?',
-    text: 'Click "Advanced" at the top right. It unlocks Build, Morph and Quiz, plus the dipole, electric field, vibration and formula tools and the settings sliders.',
+    bullets: [
+      'Click "Advanced" at the top right.',
+      'It unlocks Build, Morph and Quiz, the Tools panel and the settings sliders.',
+    ],
     event: 'advanced',
     final: true,
   },
@@ -68,55 +97,89 @@ const STEPS = [
 export const ADVANCED_STEPS = [
   {
     title: 'Advanced mode is on',
-    text: 'Three new areas opened up: Tools, Modes and Settings. Press Next and each one is pointed out in turn.',
+    bullets: [
+      'Three new areas opened up: Tools, Modes and Settings.',
+      'Press Next and each one is pointed out in turn.',
+    ],
     manual: true,
   },
   {
     section: 'Tools', mode: 'explore', target: '#t-dipoles', anchor: '#tools', place: 'right',
     title: 'Dipoles',
-    text: 'Click "Dipoles". Arrows show which way each bond pulls electrons. The large arrow is the whole molecule: if it is zero, the molecule is nonpolar.',
+    bullets: [
+      'Click "Dipoles".',
+      'Arrows show which way each bond pulls electrons.',
+      'The large arrow is the whole molecule. If it is zero, the molecule is nonpolar.',
+    ],
     click: '#t-dipoles',
   },
   {
     section: 'Tools', mode: 'explore', target: '#t-field', anchor: '#tools', place: 'right',
     title: 'Electric field',
-    text: 'Click "Electric field". Polar molecules turn to line up with the field; nonpolar ones do not. Move "Field direction" to change the field.',
+    bullets: [
+      'Click "Electric field".',
+      'Polar molecules turn to line up with the field; nonpolar ones do not.',
+      'Move "Field direction" to change the field.',
+    ],
     click: '#t-field',
   },
   {
     section: 'Tools', mode: 'explore', target: '#t-vib', anchor: '#tools', place: 'right',
     title: 'Vibrations',
-    text: 'Pick a motion, such as Symmetric stretch or Bend, to watch the atoms move. Pick Off to stop.',
+    bullets: [
+      'Pick a motion, such as Symmetric stretch or Bend.',
+      'Watch the atoms move.',
+      'Pick Off to stop.',
+    ],
     click: '#t-vib button',
   },
   {
     section: 'Tools', mode: 'explore', target: '#f-form', anchor: '#tools', place: 'right',
     title: 'Build from a formula',
-    text: 'Type a formula such as XeOF4 or NH4+ in the box, then click Create. The app works out its shape from the VSEPR rules.',
+    bullets: [
+      'Type a formula such as XeOF4 or NH4+ in the box.',
+      'Click Create.',
+      'The app works out its shape from the VSEPR rules.',
+    ],
     click: '#f-form button',
   },
   {
     section: 'Modes', target: '[data-mode="build"]', anchor: '#modetabs', place: 'below',
     title: 'Build mode',
-    text: 'Click "Build". Add bonds and lone pairs around a central atom and watch them push apart into a VSEPR shape.',
+    bullets: [
+      'Click "Build".',
+      'Add bonds and lone pairs around a central atom.',
+      'Watch them push apart into a VSEPR shape.',
+    ],
     click: '[data-mode="build"]',
   },
   {
     section: 'Modes', target: '[data-mode="morph"]', anchor: '#modetabs', place: 'below',
     title: 'Morph mode',
-    text: 'Click "Morph". CH4 turns into NH3 and then H2O, one bond at a time becoming a lone pair, while the bond angle shrinks.',
+    bullets: [
+      'Click "Morph".',
+      'CH4 turns into NH3, then H2O. One bond at a time becomes a lone pair.',
+      'The bond angle shrinks.',
+    ],
     click: '[data-mode="morph"]',
   },
   {
     section: 'Modes', target: '[data-mode="quiz"]', anchor: '#modetabs', place: 'below',
     title: 'Quiz mode',
-    text: 'Click "Quiz" to test yourself: predict the shape from a formula, or show a bond angle with your fingers.',
+    bullets: [
+      'Click "Quiz" to test yourself.',
+      'Predict the shape from a formula, or show a bond angle with your fingers.',
+    ],
     click: '[data-mode="quiz"]',
   },
   {
     section: 'Settings', mode: 'explore', target: '#debug', place: 'left',
     title: 'Settings sliders',
-    text: 'These tune the hand tracking. Pinch close and Pinch release set how tight a pinch must be to grab and to let go (release must be at least as large as close). Smoothing trades steadiness for speed. Pixel size changes the dots in electron cloud view.',
+    bullets: [
+      'Pinch close and Pinch release: how tight a pinch must be to grab and to let go. Release must be at least as large as close.',
+      'Smoothing: steadier movement or a faster response.',
+      'Pixel size: the size of the dots in electron cloud view.',
+    ],
     manual: true,
     final: true,
   },
@@ -266,7 +329,11 @@ export class Tutorial {
     const count = t('Step {n} of {total}', { n: this.index + 1, total: this.steps.length });
     $('tut-count').textContent = step.section ? `${t(step.section)} · ${count}` : count;
     $('tut-title').textContent = t(step.title);
-    $('tut-text').textContent = t(step.text);
+    $('tut-text').replaceChildren(...step.bullets.map(b => {
+      const li = document.createElement('li');
+      li.textContent = t(b);
+      return li;
+    }));
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
     $('tut-back').disabled = this.index === 0;
     $('tut-skip').textContent = step.final ? t('Done') : step.manual ? t('Next') : t('Skip step');
