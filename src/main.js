@@ -88,7 +88,7 @@ syncSettings();
 const pick = id => $('picker').children[MOLECULES.findIndex(m => m.id === id)].click();
 const intro = new Intro({
   beforeStart: () => { setMode('explore'); setView('stick'); },
-  onStep: step => pick(step.mol),
+  onStep: (step, first) => { pick(step.mol); popT = first ? -1.7 : 0; },
   onFinish: () => { pick('water'); startReset(); tutorial.open(); },
 });
 const tutorial = new Tutorial();
@@ -156,6 +156,8 @@ function applyView() {
 }
 
 const SPIN_AXIS = new THREE.Vector3(0, 1, 0);
+let popT = 1; // seconds since the molecule last popped in; negative while the curtains are still closed
+const easeOutBack = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
 let resetAnim = null;
 setMode('explore');
 
@@ -438,8 +440,13 @@ function frame() {
     }
   }
   stepReset(dt);
-  if (intro.active && !controller.pinched) root.rotateOnWorldAxis(SPIN_AXIS, dt * 0.6);
-  root.position.x = intro.active ? 1 : 0; // keeps the spinning molecule clear of the intro card
+  if (intro.active) {
+    // The molecule bounces in at each intro step and sits clear of the intro card.
+    popT += dt;
+    root.scale.setScalar(easeOutBack(THREE.MathUtils.clamp(popT / 0.8, 0, 1)));
+    root.position.x = 1;
+    if (!controller.pinched) root.rotateOnWorldAxis(SPIN_AXIS, dt * 0.9);
+  } else root.position.x = 0;
 
   mode.update(dt, now, { ...input, handControl: input.handControl || mouseGrab });
   tutorial.update({

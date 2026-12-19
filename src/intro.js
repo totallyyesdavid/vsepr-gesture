@@ -1,4 +1,4 @@
-// Three-card intro shown first: a spinning molecule on a clean stage, with a short explanation beside it.
+// Three-card intro shown first: curtains part on a clean stage, a molecule spins in, and a short explanation sits beside it.
 import { t } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 const STEPS = [
   {
     mol: 'sf4',
+    big: 'VSEPR',
     title: 'Have you heard of VSEPR?',
     bullets: [
       'Say "vesper". Electron pairs around an atom repel each other.',
@@ -17,6 +18,7 @@ const STEPS = [
   },
   {
     mol: 'nh3',
+    big: 'AXE',
     title: 'The notation: AXE',
     bullets: [
       ['A', 'The central atom. Here, nitrogen.'],
@@ -27,6 +29,7 @@ const STEPS = [
   },
   {
     mol: 'water',
+    big: 'WHY?',
     title: 'How it helps',
     bullets: [
       'Count X + E to see how many pairs push apart.',
@@ -40,7 +43,7 @@ const STEPS = [
 export class Intro {
   index = -1;
 
-  // beforeStart prepares the screen. onStep picks the molecule a step shows. onFinish runs on Skip, Esc or the last Next.
+  // beforeStart prepares the screen. onStep(step, first) picks the molecule a step shows. onFinish runs on Skip, Esc or the last Next.
   constructor({ beforeStart, onStep, onFinish } = {}) {
     Object.assign(this, { beforeStart, onStep, onFinish });
     $('intro-next').addEventListener('click', () => this.next());
@@ -58,13 +61,24 @@ export class Intro {
   start() {
     this.beforeStart?.();
     this.index = 0;
+    this.first = true;
     $('intro').hidden = false;
     document.body.classList.add('intro-on');
+    const curtain = $('curtain');
+    curtain.classList.remove('open');
+    curtain.hidden = false;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      curtain.classList.add('open');
+      this.timer = setTimeout(() => { curtain.hidden = true; }, 2400);
+    }, 1500);
     this.render();
   }
 
   finish() {
     this.index = -1;
+    clearTimeout(this.timer);
+    $('curtain').hidden = true;
     $('intro').hidden = true;
     document.body.classList.remove('intro-on');
     this.onFinish?.();
@@ -85,16 +99,29 @@ export class Intro {
   }
 
   relabel() {
-    if (this.active) this.render();
+    if (this.active) this.render(false);
   }
 
-  render() {
+  // animate is false when only the language changed.
+  render(animate = true) {
     const step = STEPS[this.index];
-    this.onStep?.(step);
+    if (animate) {
+      const first = this.first;
+      this.first = false;
+      this.onStep?.(step, first);
+      $('intro-card').style.setProperty('--delay', first ? '2.1s' : '0s');
+      for (const el of [$('intro-card'), $('intro-big')]) {
+        el.classList.remove('swap');
+        void el.offsetWidth;
+        el.classList.add('swap');
+      }
+    }
+    $('intro-big').textContent = t(step.big);
     $('intro-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
     $('intro-title').textContent = t(step.title);
-    $('intro-list').replaceChildren(...step.bullets.map(bullet => {
+    $('intro-list').replaceChildren(...step.bullets.map((bullet, i) => {
       const li = document.createElement('li');
+      li.style.setProperty('--i', i);
       if (Array.isArray(bullet)) {
         const label = document.createElement('b');
         label.textContent = t(bullet[0]);
