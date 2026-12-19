@@ -61,6 +61,9 @@ export class Intro {
   }
 
   start() {
+    clearTimeout(this.exitTimer);
+    $('intro').classList.remove('leaving');
+    document.body.classList.remove('intro-exit');
     this.beforeStart?.();
     this.index = 0;
     this.first = true;
@@ -70,12 +73,20 @@ export class Intro {
     this.render();
   }
 
+  // The card and cloud fade out while the page chrome fades in, so the app is not a sudden jump.
   finish() {
+    if (!this.active) return;
     this.index = -1;
-    this.cloud.stop();
-    $('intro').hidden = true;
+    $('intro').classList.add('leaving');
     document.body.classList.remove('intro-on');
+    document.body.classList.add('intro-exit');
     this.onFinish?.();
+    this.exitTimer = setTimeout(() => {
+      this.cloud.stop();
+      $('intro').hidden = true;
+      $('intro').classList.remove('leaving');
+      document.body.classList.remove('intro-exit');
+    }, 1200);
   }
 
   next() {

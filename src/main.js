@@ -89,7 +89,7 @@ const pick = id => $('picker').children[MOLECULES.findIndex(m => m.id === id)].c
 const intro = new Intro({
   beforeStart: () => { setMode('explore'); setView('stick'); view3d.setTransparent(true); },
   onStep: (step, first) => { pick(step.mol); popT = first ? -1.2 : 0; },
-  onFinish: () => { view3d.setTransparent(false); pick('water'); startReset(); tutorial.open(); },
+  onFinish: () => { view3d.setTransparent(false); pick('water'); startReset(); setTimeout(() => tutorial.open(), 700); },
 });
 const tutorial = new Tutorial();
 $('tut-open').addEventListener('click', () => intro.start());
@@ -457,7 +457,7 @@ function frame() {
     introTurn.yaw += ((cursor.moved ? (cursor.x - 0.5) * 2.4 : Math.sin(now / 1500) * 0.7) - introTurn.yaw) * k;
     introTurn.pitch += ((cursor.moved ? (cursor.y - 0.5) * 1.2 : 0) - introTurn.pitch) * k;
     root.quaternion.setFromEuler(introEuler.set(introTurn.pitch, introTurn.yaw, 0));
-  } else root.position.x = 0;
+  } else root.position.x -= root.position.x * Math.min(1, dt * 5); // glides back to the center after the intro
 
   mode.update(dt, now, { ...input, handControl: input.handControl || mouseGrab });
   tutorial.update({
