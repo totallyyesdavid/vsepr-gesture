@@ -87,6 +87,21 @@ export class QuaternionSmoother {
   }
 }
 
+// A wrist cannot turn far, so the molecule turns this much more than the hand does.
+// Above about 1.6 a 115 degree wrist turn would wrap past half a turn and flip direction.
+const ROTATION_GAIN = 1.5;
+
+// Rotation q turned by `gain` times as far around the same axis.
+function amplify(q, gain) {
+  const sign = q.w < 0 ? -1 : 1;
+  const w = Math.min(1, sign * q.w);
+  const sin = Math.sqrt(1 - w * w);
+  if (sin < 1e-6) return q;
+  const half = Math.acos(w) * gain;
+  const k = Math.sin(half) / sin * sign;
+  return new THREE.Quaternion(q.x * k, q.y * k, q.z * k, Math.cos(half));
+}
+
 const ZOOM_DEAD_ZONE = 0.08;
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 2.5;
@@ -156,7 +171,7 @@ export class HandRotationController {
       this.startHandScale = scale;
       this.startTargetScale = this.target.scale.x;
     } else if (isPinched && !this.locked) {
-      const delta = palmWorld.multiply(this.startPalm.clone().invert());
+      const delta = amplify(palmWorld.multiply(this.startPalm.clone().invert()), ROTATION_GAIN);
       this.target.quaternion.copy(delta.multiply(this.startTarget));
       this.updateZoom(scale, dt);
     }

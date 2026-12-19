@@ -61,7 +61,59 @@ const STEPS = [
   },
 ];
 
+// Shown after Advanced is switched on. A step with `click` ends when that element is clicked
+// (a dwell press counts); a step with neither a goal nor an event is read and moved past with Next.
+export const ADVANCED_STEPS = [
+  {
+    title: 'Advanced is on',
+    text: 'You now have extra tools. This short tour shows each one. Press Next to start.',
+    manual: true,
+  },
+  {
+    title: 'Dipoles',
+    text: 'Click "Dipoles" in the Tools panel. Arrows show which way each bond pulls electrons. The large arrow is the whole molecule: if it is zero, the molecule is nonpolar.',
+    click: '#t-dipoles',
+  },
+  {
+    title: 'Electric field',
+    text: 'Click "Electric field". Polar molecules turn to line up with the field; nonpolar ones do not. Move "Field direction" to change the field.',
+    click: '#t-field',
+  },
+  {
+    title: 'Vibrations',
+    text: 'Pick a motion under "Vibrate", such as Symmetric stretch or Bend, to watch the atoms move. Pick Off to stop.',
+    click: '#t-vib button',
+  },
+  {
+    title: 'Build from a formula',
+    text: 'Type a formula such as XeOF4 or NH4+ in the box, then click Create. The app works out its shape from the VSEPR rules.',
+    click: '#f-form button',
+  },
+  {
+    title: 'Build mode',
+    text: 'Click "Build" at the top. Add bonds and lone pairs around a central atom and watch them push apart into a VSEPR shape.',
+    click: '[data-mode="build"]',
+  },
+  {
+    title: 'Morph mode',
+    text: 'Click "Morph". CH4 turns into NH3 and then H2O, one bond at a time becoming a lone pair, while the bond angle shrinks.',
+    click: '[data-mode="morph"]',
+  },
+  {
+    title: 'Quiz mode',
+    text: 'Click "Quiz" to test yourself: predict the shape from a formula, or show a bond angle with your fingers.',
+    click: '[data-mode="quiz"]',
+  },
+  {
+    title: 'Settings sliders',
+    text: 'The sliders at the top right tune the hand tracking. Pinch close and Pinch release set how tight a pinch must be to grab and to let go (release must be at least as large as close). Smoothing trades steadiness for speed. Pixel size changes the dots in electron cloud view.',
+    manual: true,
+    final: true,
+  },
+];
+
 export class Tutorial {
+  steps = STEPS;
   index = -1;
   start = null;
   cameraOk = true;
@@ -71,6 +123,11 @@ export class Tutorial {
 
   constructor() {
     $('tut-skip').addEventListener('click', () => this.next());
+    // Clicks and dwell presses both arrive here, so one listener covers mouse and hand.
+    document.addEventListener('click', e => {
+      const sel = this.active && this.steps[this.index].click;
+      if (sel && e.target.closest(sel)) this.complete();
+    });
     $('tut-back').addEventListener('click', () => this.back());
     $('tut-close').addEventListener('click', () => this.close());
     window.addEventListener('keydown', e => {
@@ -82,7 +139,8 @@ export class Tutorial {
     return this.index >= 0;
   }
 
-  open() {
+  open(steps = STEPS) {
+    this.steps = steps;
     this.index = 0;
     this.start = null;
     $('tutorial').hidden = false;
@@ -94,8 +152,13 @@ export class Tutorial {
     $('tutorial').hidden = true;
   }
 
+  // Closes only if the Advanced tour is the one showing.
+  closeAdvanced() {
+    if (this.active && this.steps === ADVANCED_STEPS) this.close();
+  }
+
   next() {
-    if (this.index >= STEPS.length - 1) {
+    if (this.index >= this.steps.length - 1) {
       this.close();
       return;
     }
@@ -125,7 +188,7 @@ export class Tutorial {
   // state: { hand, pinched, rotation (Quaternion), scale, view, mode, dipoles, buildCount, morphT }
   update(state) {
     if (!this.active) return;
-    const step = STEPS[this.index];
+    const step = this.steps[this.index];
     this.start ??= { rotation: state.rotation.clone(), scale: state.scale };
     const met = step.done?.(state, this.start) ?? false;
     if (this.hold) {
@@ -136,7 +199,7 @@ export class Tutorial {
   }
 
   notify(name) {
-    if (this.active && STEPS[this.index].event === name) this.complete();
+    if (this.active && this.steps[this.index].event === name) this.complete();
   }
 
   // Shows the step as done briefly, then moves on.
@@ -153,14 +216,14 @@ export class Tutorial {
   }
 
   render() {
-    const step = STEPS[this.index];
-    $('tut-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
+    const step = this.steps[this.index];
+    $('tut-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: this.steps.length });
     $('tut-title').textContent = t(step.title);
     $('tut-text').textContent = t(step.text);
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
     $('tut-back').disabled = this.index === 0;
-    $('tut-skip').textContent = step.final ? t('Done') : t('Skip step');
-    $('tut-dots').innerHTML = STEPS.map((_, i) =>
+    $('tut-skip').textContent = step.final ? t('Done') : step.manual ? t('Next') : t('Skip step');
+    $('tut-dots').innerHTML = this.steps.map((_, i) =>
       `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
   }
 }

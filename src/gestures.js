@@ -4,9 +4,9 @@
 const FINGERS = [[6, 8], [10, 12], [14, 16], [18, 20]];
 const PALM_CENTER = 9;
 
-const SWIPE_WINDOW_MS = 400;
-const SWIPE_DISTANCE = 0.28; // fraction of the preview width
-const SWIPE_COOLDOWN_MS = 1200;
+const SWIPE_WINDOW_MS = 500;
+const SWIPE_DISTANCE = 0.18; // fraction of the preview width
+const SWIPE_COOLDOWN_MS = 800;
 const FIST_HOLD_MS = 700;
 
 function distFromWrist(world, i) {
@@ -23,6 +23,12 @@ function fingerStates(world) {
     if (ratio < 0.95) return 'curled';
     return 'between';
   });
+}
+
+// A swipe does not need a perfectly flat hand: three straight fingers are enough, which
+// is what a relaxed hand does while it moves fast.
+function swipeReady(world, pinched) {
+  return !pinched && fingerStates(world).filter(s => s === 'extended').length >= 3;
 }
 
 export function handPose(world, pinched) {
@@ -46,16 +52,16 @@ export class GestureDetector {
     let event = null;
 
     // Mirrored x, so "right" means right in the preview the user is looking at.
-    this.history.push({ t: now, x: 1 - landmarks[PALM_CENTER].x, y: landmarks[PALM_CENTER].y, open: pose === 'open' });
+    this.history.push({ t: now, x: 1 - landmarks[PALM_CENTER].x, y: landmarks[PALM_CENTER].y, open: swipeReady(world, pinched) });
     while (this.history.length && this.history[0].t < now - SWIPE_WINDOW_MS) this.history.shift();
 
-    if (now >= this.cooldownUntil && pose === 'open' && this.history.length >= 4) {
+    if (now >= this.cooldownUntil && swipeReady(world, pinched) && this.history.length >= 4) {
       const first = this.history[0];
       const last = this.history[this.history.length - 1];
       const dx = last.x - first.x;
       const dy = last.y - first.y;
       const openShare = this.history.filter(h => h.open).length / this.history.length;
-      if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dy) < Math.abs(dx) * 0.6 && openShare >= 0.7) {
+      if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dy) < Math.abs(dx) * 0.9 && openShare >= 0.5) {
         event = dx > 0 ? 'swipe-right' : 'swipe-left';
         this.history = [];
         this.cooldownUntil = now + SWIPE_COOLDOWN_MS;

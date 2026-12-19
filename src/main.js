@@ -6,7 +6,7 @@ import { GestureDetector, handPose } from './gestures.js';
 import { FingerPointer, toScreen } from './pointer.js';
 import { TwoHandController, fingerVAngle } from './twoHands.js';
 import { createUI } from './ui.js';
-import { Tutorial } from './tutorial.js';
+import { Tutorial, ADVANCED_STEPS } from './tutorial.js';
 import { Intro } from './intro.js';
 import { MOLECULES } from './molecules.js';
 import { t, applyStatic, onLanguage, setLang } from './i18n.js';
@@ -179,9 +179,15 @@ function paintAdvancedUI() {
 function setAdvanced(on) {
   advanced = on;
   document.body.classList.toggle('advanced', on);
-  if (!on) setMode('explore');
+  if (!on) {
+    setMode('explore');
+    tutorial.closeAdvanced();
+  }
   paintAdvancedUI();
-  if (on) tutorial.notify('advanced');
+  if (on) {
+    tutorial.notify('advanced'); // finishes the basic tutorial's last step, which closes it
+    setTimeout(() => advanced && tutorial.open(ADVANCED_STEPS), 700);
+  }
 }
 $('advanced-toggle').addEventListener('click', () => setAdvanced(!advanced));
 paintAdvancedUI();
