@@ -7,7 +7,7 @@ import { FingerPointer, toScreen } from './pointer.js';
 import { TwoHandController, fingerVAngle } from './twoHands.js';
 import { createUI } from './ui.js';
 import { Tutorial } from './tutorial.js';
-import { Tour } from './tour.js';
+import { Intro } from './intro.js';
 import { MOLECULES } from './molecules.js';
 import { t, applyStatic, onLanguage, setLang } from './i18n.js';
 import { createExploreMode } from './modes/explore.js';
@@ -85,16 +85,14 @@ Object.values(inputs).forEach(input => input.addEventListener('input', () => syn
 syncSettings();
 
 // Modes
-// The tour needs Explore, where the Tools and info panels are visible.
-const tour = new Tour({
-  beforeStart: () => setMode('explore'),
-  onStep: step => {
-    if (step.mol) $('picker').children[MOLECULES.findIndex(m => m.id === step.mol)].click();
-    if (step.view) setView(step.view);
-  },
+const pick = id => $('picker').children[MOLECULES.findIndex(m => m.id === id)].click();
+const intro = new Intro({
+  beforeStart: () => { setMode('explore'); setView('stick'); },
+  onStep: step => pick(step.mol),
+  onFinish: () => { pick('water'); startReset(); tutorial.open(); },
 });
-$('lesson-open').addEventListener('click', () => tour.startLesson());
-const tutorial = new Tutorial({ onFinish: () => tour.start() });
+const tutorial = new Tutorial();
+$('tut-open').addEventListener('click', () => intro.start());
 let view = 'stick';
 let mode = null;
 let modeName = null;
@@ -127,7 +125,8 @@ onLanguage(() => {
   ui.relabel();
   mode.relabel?.();
   tutorial.relabel();
-  tour.relabel();
+  intro.relabel();
+  paintAdvancedUI();
 });
 applyStatic();
 
@@ -156,9 +155,28 @@ function applyView() {
   ui.showView(v, mode.viewAllowed);
 }
 
+const SPIN_AXIS = new THREE.Vector3(0, 1, 0);
 let resetAnim = null;
 setMode('explore');
-tutorial.open();
+
+// Advanced (off by default) unlocks Build, Morph, Quiz, the tools and the settings.
+let advanced = false;
+function paintAdvancedUI() {
+  const button = $('advanced-toggle');
+  button.textContent = advanced ? t('Advanced: on') : t('Advanced: off');
+  button.classList.toggle('active', advanced);
+}
+function setAdvanced(on) {
+  advanced = on;
+  document.body.classList.toggle('advanced', on);
+  if (!on) setMode('explore');
+  paintAdvancedUI();
+  if (on) tutorial.notify('advanced');
+}
+$('advanced-toggle').addEventListener('click', () => setAdvanced(!advanced));
+paintAdvancedUI();
+
+intro.start();
 
 window.addEventListener('keydown', e => {
   if (e.target.matches('input')) return;
@@ -420,6 +438,8 @@ function frame() {
     }
   }
   stepReset(dt);
+  if (intro.active && !controller.pinched) root.rotateOnWorldAxis(SPIN_AXIS, dt * 0.6);
+  root.position.x = intro.active ? 1 : 0; // keeps the spinning molecule clear of the intro card
 
   mode.update(dt, now, { ...input, handControl: input.handControl || mouseGrab });
   tutorial.update({

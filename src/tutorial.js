@@ -54,33 +54,9 @@ const STEPS = [
     event: 'reset',
   },
   {
-    title: 'See the electrons',
-    text: 'Switch to "Electron cloud" (point at it or click it). The color key on the right says what each color means. Shared electrons lean toward the more electronegative atom.',
-    done: s => s.view === 'electron',
-  },
-  {
-    title: 'Show the dipoles',
-    text: 'In Explore, press "Dipoles" in the Tools panel on the left. Orange arrows show each bond\'s pull, the red arrow the whole molecule\'s, and δ+ / δ− mark the partial charges.',
-    done: s => s.dipoles,
-  },
-  {
-    title: 'Build a shape',
-    text: 'Press "Build" at the top. Add bonds and lone pairs until there are 4 or more, and watch them push apart. Pinch the end of a bond to drag it, then let go.',
-    done: s => s.mode === 'build' && s.buildCount >= 4,
-  },
-  {
-    title: 'Watch lone pairs squeeze',
-    text: 'Press "Morph", then "Play". Methane turns into ammonia and then water as bonds become lone pairs, and the angle drops from 109.5° to 104.5°.',
-    done: s => s.mode === 'morph' && s.morphT > 1.5,
-  },
-  {
-    title: 'Test yourself',
-    text: 'Press "Quiz" and answer one question. For angle questions, make a V with both index fingers and hold still.',
-    event: 'quiz-answer',
-  },
-  {
-    title: 'You are set',
-    text: 'In Explore you can also type any formula (XeOF4, NH4+, SO4^2-), make the molecule vibrate, or turn on an electric field. Click "Tutorial" at the top to see this again.',
+    title: 'Want to explore more?',
+    text: 'Click "Advanced" at the top right. It unlocks Build, Morph and Quiz, plus the dipole, electric field, vibration and formula tools and the settings sliders.',
+    event: 'advanced',
     final: true,
   },
 ];
@@ -93,13 +69,10 @@ export class Tutorial {
   // After Back, a step whose goal is already true (e.g. electron view is on) waits until it is undone and redone.
   hold = false;
 
-  // onFinish runs when the user presses the last step's button (not when the tutorial is closed early).
-  constructor({ onFinish } = {}) {
-    this.onFinish = onFinish;
+  constructor() {
     $('tut-skip').addEventListener('click', () => this.next());
     $('tut-back').addEventListener('click', () => this.back());
     $('tut-close').addEventListener('click', () => this.close());
-    $('tut-open').addEventListener('click', () => this.open());
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape' && this.active) this.close();
     });
@@ -124,7 +97,6 @@ export class Tutorial {
   next() {
     if (this.index >= STEPS.length - 1) {
       this.close();
-      this.onFinish?.();
       return;
     }
     this.index++;
@@ -187,7 +159,7 @@ export class Tutorial {
     $('tut-text').textContent = t(step.text);
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
     $('tut-back').disabled = this.index === 0;
-    $('tut-skip').textContent = step.final ? t('Start panel tour') : t('Skip step');
+    $('tut-skip').textContent = step.final ? t('Done') : t('Skip step');
     $('tut-dots').innerHTML = STEPS.map((_, i) =>
       `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
   }

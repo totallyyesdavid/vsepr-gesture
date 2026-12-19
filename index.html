@@ -119,22 +119,26 @@
     #tut-dots span.now { background: #e8e8e8; }
     #tut-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
-    /* Panel tour: a dimmed page with one panel lit up and a card beside it. */
-    #tour { position: fixed; inset: 0; z-index: 20; }
-    #tour-spot { position: fixed; border-radius: 10px; outline: 2px solid #e8e8e8; pointer-events: none;
-      box-shadow: 0 0 0 9999px rgba(0,0,0,0.72); transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s; }
-    #tour-card { position: fixed; width: 340px; box-sizing: border-box; padding: 16px 20px; background: rgba(10,12,16,0.97);
+    /* Intro: a clean stage (side panels hidden) with one card beside the spinning molecule. */
+    body.intro-on .panel, body.intro-on #bottom { visibility: hidden; }
+    #intro { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    #intro-card { pointer-events: auto; position: fixed; left: 48px; top: 50%; transform: translateY(-50%); width: 360px;
+      box-sizing: border-box; padding: 16px 20px; background: rgba(10,12,16,0.97);
       border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; }
-    #tour-count { color: #9aa3b2; font-size: 15px; }
-    #tour-title { margin: 4px 0 8px; font-size: 24px; font-weight: 600; }
-    #tour-list { margin: 0; padding-left: 20px; font-size: 17px; line-height: 1.45; }
-    #tour-list li { margin: 6px 0; }
-    #tour-list b { font-weight: 600; }
-    #tour-dots { display: flex; gap: 5px; margin-top: 14px; }
-    #tour-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
-    #tour-dots span.past { background: #7ee787; }
-    #tour-dots span.now { background: #e8e8e8; }
-    #tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    #intro-count { color: #9aa3b2; font-size: 15px; }
+    #intro-title { margin: 4px 0 8px; font-size: 24px; font-weight: 600; }
+    #intro-list { margin: 0; padding-left: 20px; font-size: 17px; line-height: 1.45; }
+    #intro-list li { margin: 6px 0; }
+    #intro-list b { font-weight: 600; }
+    #intro-dots { display: flex; gap: 5px; margin-top: 14px; }
+    #intro-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+    #intro-dots span.past { background: #7ee787; }
+    #intro-dots span.now { background: #e8e8e8; }
+    #intro-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    /* Basic mode shows Explore only; Advanced unlocks the other modes, the tools and the settings. */
+    body:not(.advanced) #modetabs, body:not(.advanced) #tools, body:not(.advanced) #debug { display: none; }
+    body:not(.advanced) #legend { top: 64px; }
 
     /* Fingertip cursor: a ring that fills as you hold it over a button. */
     #cursor { position: fixed; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
@@ -158,6 +162,7 @@
 
   <div id="topright">
     <button id="camera-toggle"></button>
+    <button id="advanced-toggle"></button>
     <div id="langtoggle">
       <button data-lang="en">English</button><button data-lang="zh-TW">繁體</button>
     </div>
@@ -176,7 +181,6 @@
       <button data-view="stick" data-i18n>Ball and stick</button>
       <button data-view="electron" data-i18n>Electron cloud</button>
       <button id="tut-open" data-i18n>Tutorial</button>
-      <button id="lesson-open" data-i18n>Learn VSEPR</button>
     </div>
     </div>
   </div>
@@ -243,17 +247,16 @@
     <div id="preview-off" data-i18n>Camera off</div>
     <div id="flash"></div>
   </div>
-  <div id="tour" hidden>
-    <div id="tour-spot"></div>
-    <div id="tour-card">
-      <div id="tour-count"></div>
-      <div id="tour-title"></div>
-      <ul id="tour-list"></ul>
-      <div id="tour-dots"></div>
-      <div id="tour-actions">
-        <button id="tour-skip" data-i18n>Skip tour</button>
-        <button id="tour-back" data-i18n>Back</button>
-        <button id="tour-next"></button>
+  <div id="intro" hidden>
+    <div id="intro-card">
+      <div id="intro-count"></div>
+      <div id="intro-title"></div>
+      <ul id="intro-list"></ul>
+      <div id="intro-dots"></div>
+      <div id="intro-actions">
+        <button id="intro-skip" data-i18n>Skip intro</button>
+        <button id="intro-back" data-i18n>Back</button>
+        <button id="intro-next"></button>
       </div>
     </div>
   </div>
