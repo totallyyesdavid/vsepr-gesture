@@ -92,6 +92,7 @@ const intro = new Intro({
   onFinish: () => { view3d.setTransparent(false); pick('water'); startReset(); setTimeout(() => tutorial.open(), 700); },
 });
 const tutorial = new Tutorial();
+tutorial.onStep = step => step.mode && setMode(step.mode);
 $('tut-open').addEventListener('click', () => intro.start());
 let view = 'stick';
 let mode = null;

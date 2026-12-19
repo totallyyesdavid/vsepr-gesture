@@ -61,52 +61,62 @@ const STEPS = [
   },
 ];
 
-// Shown after Advanced is switched on. A step with `click` ends when that element is clicked
-// (a dwell press counts); a step with neither a goal nor an event is read and moved past with Next.
+// Shown after Advanced is switched on, in three sections. Each step spotlights its `target`
+// and puts the card beside `anchor` (placed right, left or below). A step with `click` ends when
+// that element is clicked (a dwell press counts); a step with `manual` is read and moved past with Next.
+// `mode` switches to that mode first, so the panel being pointed at is on screen.
 export const ADVANCED_STEPS = [
   {
-    title: 'Advanced is on',
-    text: 'You now have extra tools. This short tour shows each one. Press Next to start.',
+    title: 'Advanced mode is on',
+    text: 'Three new areas opened up: Tools, Modes and Settings. Press Next and each one is pointed out in turn.',
     manual: true,
   },
   {
+    section: 'Tools', mode: 'explore', target: '#t-dipoles', anchor: '#tools', place: 'right',
     title: 'Dipoles',
-    text: 'Click "Dipoles" in the Tools panel. Arrows show which way each bond pulls electrons. The large arrow is the whole molecule: if it is zero, the molecule is nonpolar.',
+    text: 'Click "Dipoles". Arrows show which way each bond pulls electrons. The large arrow is the whole molecule: if it is zero, the molecule is nonpolar.',
     click: '#t-dipoles',
   },
   {
+    section: 'Tools', mode: 'explore', target: '#t-field', anchor: '#tools', place: 'right',
     title: 'Electric field',
     text: 'Click "Electric field". Polar molecules turn to line up with the field; nonpolar ones do not. Move "Field direction" to change the field.',
     click: '#t-field',
   },
   {
+    section: 'Tools', mode: 'explore', target: '#t-vib', anchor: '#tools', place: 'right',
     title: 'Vibrations',
-    text: 'Pick a motion under "Vibrate", such as Symmetric stretch or Bend, to watch the atoms move. Pick Off to stop.',
+    text: 'Pick a motion, such as Symmetric stretch or Bend, to watch the atoms move. Pick Off to stop.',
     click: '#t-vib button',
   },
   {
+    section: 'Tools', mode: 'explore', target: '#f-form', anchor: '#tools', place: 'right',
     title: 'Build from a formula',
     text: 'Type a formula such as XeOF4 or NH4+ in the box, then click Create. The app works out its shape from the VSEPR rules.',
     click: '#f-form button',
   },
   {
+    section: 'Modes', target: '[data-mode="build"]', anchor: '#modetabs', place: 'below',
     title: 'Build mode',
-    text: 'Click "Build" at the top. Add bonds and lone pairs around a central atom and watch them push apart into a VSEPR shape.',
+    text: 'Click "Build". Add bonds and lone pairs around a central atom and watch them push apart into a VSEPR shape.',
     click: '[data-mode="build"]',
   },
   {
+    section: 'Modes', target: '[data-mode="morph"]', anchor: '#modetabs', place: 'below',
     title: 'Morph mode',
     text: 'Click "Morph". CH4 turns into NH3 and then H2O, one bond at a time becoming a lone pair, while the bond angle shrinks.',
     click: '[data-mode="morph"]',
   },
   {
+    section: 'Modes', target: '[data-mode="quiz"]', anchor: '#modetabs', place: 'below',
     title: 'Quiz mode',
     text: 'Click "Quiz" to test yourself: predict the shape from a formula, or show a bond angle with your fingers.',
     click: '[data-mode="quiz"]',
   },
   {
+    section: 'Settings', mode: 'explore', target: '#debug', place: 'left',
     title: 'Settings sliders',
-    text: 'The sliders at the top right tune the hand tracking. Pinch close and Pinch release set how tight a pinch must be to grab and to let go (release must be at least as large as close). Smoothing trades steadiness for speed. Pixel size changes the dots in electron cloud view.',
+    text: 'These tune the hand tracking. Pinch close and Pinch release set how tight a pinch must be to grab and to let go (release must be at least as large as close). Smoothing trades steadiness for speed. Pixel size changes the dots in electron cloud view.',
     manual: true,
     final: true,
   },
@@ -114,6 +124,7 @@ export const ADVANCED_STEPS = [
 
 export class Tutorial {
   steps = STEPS;
+  onStep = null; // set by main.js: called with each step as it is shown
   index = -1;
   start = null;
   cameraOk = true;
@@ -133,6 +144,7 @@ export class Tutorial {
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape' && this.active) this.close();
     });
+    window.addEventListener('resize', () => this.active && this.place());
   }
 
   get active() {
@@ -150,6 +162,8 @@ export class Tutorial {
   close() {
     this.index = -1;
     $('tutorial').hidden = true;
+    $('tut-spot').hidden = true;
+    document.querySelector('.tut-target')?.classList.remove('tut-target');
   }
 
   // Closes only if the Advanced tour is the one showing.
@@ -215,9 +229,42 @@ export class Tutorial {
     }, 600);
   }
 
+  // Lights the step's whole section (the anchor panel) and rings the control to use inside it, then puts
+  // the card beside the section. With no target the card stays centered.
+  place() {
+    const step = this.steps[this.index];
+    const card = $('tutorial');
+    const spot = $('tut-spot');
+    document.querySelector('.tut-target')?.classList.remove('tut-target');
+    const el = step.target && document.querySelector(step.anchor ?? step.target);
+    const r = el?.getBoundingClientRect();
+    if (step.anchor && r?.width) document.querySelector(step.target).classList.add('tut-target');
+    card.classList.toggle('anchored', !!r?.width);
+    if (!r?.width) {
+      spot.hidden = true;
+      card.style.left = card.style.top = card.style.transform = '';
+      return;
+    }
+    const pad = 6;
+    Object.assign(spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`,
+      width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
+    spot.hidden = false;
+    const a = r;
+    const w = card.offsetWidth;
+    const h = card.offsetHeight;
+    const gap = 18;
+    let left = step.place === 'left' ? a.left - w - gap : step.place === 'below' ? a.left + a.width / 2 - w / 2 : a.right + gap;
+    let top = step.place === 'below' ? a.bottom + gap : a.top;
+    left = Math.min(Math.max(8, left), innerWidth - w - 8);
+    top = Math.min(Math.max(8, top), innerHeight - h - 8);
+    Object.assign(card.style, { left: `${left}px`, top: `${top}px`, transform: 'none' });
+  }
+
   render() {
     const step = this.steps[this.index];
-    $('tut-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: this.steps.length });
+    this.onStep?.(step);
+    const count = t('Step {n} of {total}', { n: this.index + 1, total: this.steps.length });
+    $('tut-count').textContent = step.section ? `${t(step.section)} · ${count}` : count;
     $('tut-title').textContent = t(step.title);
     $('tut-text').textContent = t(step.text);
     $('tut-note').hidden = !(step.needsCamera && !this.cameraOk);
@@ -225,5 +272,9 @@ export class Tutorial {
     $('tut-skip').textContent = step.final ? t('Done') : step.manual ? t('Next') : t('Skip step');
     $('tut-dots').innerHTML = this.steps.map((_, i) =>
       `<span class="${i < this.index ? 'past' : i === this.index ? 'now' : ''}"></span>`).join('');
+    this.place();
+    // Panels may still be sliding in after a mode change, so settle the position once more.
+    clearTimeout(this.placeTimer);
+    this.placeTimer = setTimeout(() => this.active && this.place(), 500);
   }
 }

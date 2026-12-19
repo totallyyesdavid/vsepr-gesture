@@ -166,6 +166,12 @@
     body.intro-exit .panel, body.intro-exit #preview { animation: fadeIn 0.9s 0.3s both; }
     body.intro-exit #bottom { animation: fadeIn 0.9s 0.5s both; }
     #tutorial:not([hidden]) { animation: tutIn 0.6s both ease-out; }
+    /* Guided tour: the card sits beside the panel it explains, which is lit while the rest dims. */
+    #tutorial.anchored { width: 340px; min-width: 0; }
+    .tut-target { outline: 2px solid #6ea8ff; outline-offset: 2px; }
+    #tut-spot { position: fixed; z-index: 9; border-radius: 8px; pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.55); outline: 1px solid rgba(110,168,255,0.5);
+      transition: left 0.35s, top 0.35s, width 0.35s, height 0.35s; }
     @keyframes tutIn { from { opacity: 0; translate: 0 14px; } }
     @keyframes ruleIn { from { width: 0; } to { width: 100%; } }
     @keyframes introIn { from { opacity: 0; transform: translate(-40px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
@@ -272,6 +278,7 @@
   </div>
   <div id="quiz-card" class="panel" data-mode-panel="quiz"></div>
 
+  <div id="tut-spot" hidden></div>
   <div id="tutorial" hidden>
     <div id="tut-count"></div>
     <div id="tut-title"></div>
