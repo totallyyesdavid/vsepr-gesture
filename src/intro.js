@@ -1,5 +1,6 @@
-// Three-card intro shown first: curtains part on a clean stage, a molecule spins in, and a short explanation sits beside it.
+// Three-card intro shown first: a clean stage with a word forming as an electron cloud, a molecule that follows the cursor, and a short explanation.
 import { t } from './i18n.js';
+import { createCloud } from './cloud.js';
 
 const $ = id => document.getElementById(id);
 
@@ -29,7 +30,7 @@ const STEPS = [
   },
   {
     mol: 'water',
-    big: 'WHY?',
+    big: 'SHAPE',
     title: 'How it helps',
     bullets: [
       'Count X + E to see how many pairs push apart.',
@@ -49,6 +50,7 @@ export class Intro {
     $('intro-next').addEventListener('click', () => this.next());
     $('intro-back').addEventListener('click', () => this.back());
     $('intro-skip').addEventListener('click', () => this.finish());
+    this.cloud = createCloud($('intro-cloud'));
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape' && this.active) this.finish();
     });
@@ -64,21 +66,13 @@ export class Intro {
     this.first = true;
     $('intro').hidden = false;
     document.body.classList.add('intro-on');
-    const curtain = $('curtain');
-    curtain.classList.remove('open');
-    curtain.hidden = false;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      curtain.classList.add('open');
-      this.timer = setTimeout(() => { curtain.hidden = true; }, 2400);
-    }, 1500);
+    this.cloud.start();
     this.render();
   }
 
   finish() {
     this.index = -1;
-    clearTimeout(this.timer);
-    $('curtain').hidden = true;
+    this.cloud.stop();
     $('intro').hidden = true;
     document.body.classList.remove('intro-on');
     this.onFinish?.();
@@ -109,14 +103,13 @@ export class Intro {
       const first = this.first;
       this.first = false;
       this.onStep?.(step, first);
-      $('intro-card').style.setProperty('--delay', first ? '2.1s' : '0s');
-      for (const el of [$('intro-card'), $('intro-big')]) {
-        el.classList.remove('swap');
-        void el.offsetWidth;
-        el.classList.add('swap');
-      }
+      $('intro-card').style.setProperty('--delay', first ? '1.4s' : '0s');
+      const card = $('intro-card');
+      card.classList.remove('swap');
+      void card.offsetWidth;
+      card.classList.add('swap');
     }
-    $('intro-big').textContent = t(step.big);
+    this.cloud.setWord(t(step.big));
     $('intro-count').textContent = t('Step {n} of {total}', { n: this.index + 1, total: STEPS.length });
     $('intro-title').textContent = t(step.title);
     $('intro-list').replaceChildren(...step.bullets.map((bullet, i) => {

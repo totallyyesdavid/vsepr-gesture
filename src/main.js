@@ -87,9 +87,9 @@ syncSettings();
 // Modes
 const pick = id => $('picker').children[MOLECULES.findIndex(m => m.id === id)].click();
 const intro = new Intro({
-  beforeStart: () => { setMode('explore'); setView('stick'); },
-  onStep: (step, first) => { pick(step.mol); popT = first ? -1.7 : 0; },
-  onFinish: () => { pick('water'); startReset(); tutorial.open(); },
+  beforeStart: () => { setMode('explore'); setView('stick'); view3d.setTransparent(true); },
+  onStep: (step, first) => { pick(step.mol); popT = first ? -1.2 : 0; },
+  onFinish: () => { view3d.setTransparent(false); pick('water'); startReset(); tutorial.open(); },
 });
 const tutorial = new Tutorial();
 $('tut-open').addEventListener('click', () => intro.start());
@@ -155,8 +155,16 @@ function applyView() {
   ui.showView(v, mode.viewAllowed);
 }
 
-const SPIN_AXIS = new THREE.Vector3(0, 1, 0);
-let popT = 1; // seconds since the molecule last popped in; negative while the curtains are still closed
+// During the intro the molecule turns to follow the cursor, and sways gently until the cursor first moves.
+const cursor = { x: 0.5, y: 0.5, moved: false };
+window.addEventListener('pointermove', e => {
+  cursor.x = e.clientX / innerWidth;
+  cursor.y = e.clientY / innerHeight;
+  cursor.moved = true;
+});
+const introTurn = { yaw: 0, pitch: 0 };
+const introEuler = new THREE.Euler();
+let popT = 1; // seconds since the molecule last popped in; negative while the cloud is still forming
 const easeOutBack = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
 let resetAnim = null;
 setMode('explore');
@@ -445,7 +453,10 @@ function frame() {
     popT += dt;
     root.scale.setScalar(easeOutBack(THREE.MathUtils.clamp(popT / 0.8, 0, 1)));
     root.position.x = 1;
-    if (!controller.pinched) root.rotateOnWorldAxis(SPIN_AXIS, dt * 0.9);
+    const k = Math.min(1, dt * 5);
+    introTurn.yaw += ((cursor.moved ? (cursor.x - 0.5) * 2.4 : Math.sin(now / 1500) * 0.7) - introTurn.yaw) * k;
+    introTurn.pitch += ((cursor.moved ? (cursor.y - 0.5) * 1.2 : 0) - introTurn.pitch) * k;
+    root.quaternion.setFromEuler(introEuler.set(introTurn.pitch, introTurn.yaw, 0));
   } else root.position.x = 0;
 
   mode.update(dt, now, { ...input, handControl: input.handControl || mouseGrab });
@@ -459,7 +470,7 @@ function frame() {
     ...mode.state(),
   });
 
-  controls.enabled = !controller.pinched && !twoHand.active && !mouseGrab;
+  controls.enabled = !intro.active && !controller.pinched && !twoHand.active && !mouseGrab;
   controls.update();
   view3d.render();
 }

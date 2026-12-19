@@ -119,48 +119,46 @@
     #tut-dots span.now { background: #e8e8e8; }
     #tut-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
-    /* Intro: a theater opening. Curtains part, a spotlight comes up, and one card sits beside the spinning molecule. */
-    body.intro-on .panel, body.intro-on #bottom { visibility: hidden; }
+    /* Intro: a clean stage. The only controls left are the language buttons and the card. */
+    body.intro-on .panel, body.intro-on #bottom, body.intro-on #top, body.intro-on #preview,
+    body.intro-on #camera-toggle, body.intro-on #advanced-toggle { visibility: hidden; }
+    #intro-cloud { position: fixed; inset: 0; width: 100%; height: 100%; }
     #intro { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-    #intro::before { content: ''; position: absolute; inset: 0; animation: fadeIn 1s 1.6s both;
-      background: radial-gradient(ellipse 48% 62% at 62% 50%, rgba(255,236,190,0.12), rgba(0,0,0,0.6) 100%); }
+    #intro::before { content: ''; position: absolute; inset: 0; animation: fadeIn 1.2s both;
+      background: radial-gradient(ellipse 50% 65% at 62% 50%, rgba(120,170,255,0.07), rgba(0,0,0,0.45) 100%); }
+    #intro-header { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap;
+      font: 15px Georgia, "Times New Roman", serif; letter-spacing: 0.22em; text-transform: uppercase; color: #aab4c4;
+      animation: fadeIn 1.2s 0.3s both; }
+    #intro-header::after { content: ''; display: block; height: 1px; margin: 10px auto 0; background: rgba(170,180,196,0.5);
+      animation: ruleIn 1.4s 0.5s both ease-out; }
     #intro-card { pointer-events: auto; position: fixed; left: 48px; top: 50%; transform: translateY(-50%); width: 410px;
-      box-sizing: border-box; padding: 20px 24px; background: rgba(10,12,16,0.97);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; }
-    #intro-card.swap { animation: introIn 0.6s var(--delay, 0s) both cubic-bezier(0.2, 1.3, 0.4, 1); }
-    #intro-big { position: fixed; right: 3vw; top: 50%; transform: translateY(-50%); font-size: 17vw; font-weight: 800;
-      letter-spacing: -0.04em; color: rgba(255,255,255,0.07); white-space: nowrap; }
-    #intro-big.swap { animation: bigIn 0.9s var(--delay, 0s) both cubic-bezier(0.2, 1.2, 0.3, 1); }
-    #intro-count { color: #9aa3b2; font-size: 16px; }
-    #intro-title { margin: 4px 0 10px; font-size: 32px; font-weight: 700; }
-    #intro-list { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.45; }
-    #intro-list li { margin: 8px 0; animation: liIn 0.5s both; animation-delay: calc(var(--delay, 0s) + 0.25s + var(--i) * 0.14s); }
+      box-sizing: border-box; padding: 22px 26px; background: rgba(12,14,19,0.94);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 4px; }
+    #intro-card.swap { animation: introIn 0.7s var(--delay, 0s) both ease-out; }
+    #intro-count { color: #9aa3b2; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
+    #intro-title { margin: 6px 0 12px; font: 600 30px Georgia, "Times New Roman", serif; }
+    #intro-list { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.5; }
+    #intro-list li { margin: 8px 0; animation: liIn 0.6s both ease-out; animation-delay: calc(var(--delay, 0s) + 0.3s + var(--i) * 0.16s); }
     #intro-list b { font-weight: 700; }
-    #intro-dots { display: flex; gap: 5px; margin-top: 16px; }
-    #intro-dots span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
-    #intro-dots span.past { background: #7ee787; }
+    #intro-dots { display: flex; gap: 5px; margin-top: 18px; }
+    #intro-dots span { flex: 1; height: 2px; background: rgba(255,255,255,0.18); }
+    #intro-dots span.past { background: #6ea8ff; }
     #intro-dots span.now { background: #e8e8e8; }
-    #intro-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    #intro-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 18px; }
+    #intro-actions button { cursor: pointer; font-size: 16px; }
+    #intro-next { padding: 9px 22px; border-radius: 4px; border: 1px solid #3d7bff; background: #2f6fed; color: #fff; font-weight: 600; }
+    #intro-next:hover { background: #4a82f5; }
+    #intro-next::after { content: ' \2192'; }
+    #intro-back { padding: 8px 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #e8e8e8; }
+    #intro-back:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
+    #intro-back:disabled { opacity: 0.35; cursor: default; }
+    #intro-skip { margin-right: auto; border: 0; background: none; color: #9aa3b2; text-decoration: underline; }
+    #intro-skip:hover { color: #e8e8e8; }
     @keyframes fadeIn { from { opacity: 0; } }
-    @keyframes introIn { from { opacity: 0; transform: translate(-80px, -50%) scale(0.9); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
-    @keyframes bigIn { from { opacity: 0; transform: translate(60px, -50%) scale(0.6) rotate(-5deg); } to { opacity: 1; transform: translate(0, -50%) scale(1) rotate(0); } }
-    @keyframes liIn { from { opacity: 0; transform: translateX(-24px); } }
-    #curtain { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
-    .curtain-half { position: absolute; top: 0; bottom: 0; width: 51%; transition: transform 1.7s cubic-bezier(0.75, 0, 0.25, 1);
-      background: repeating-linear-gradient(90deg, #4a0b10 0, #92202a 14px, #4a0b10 30px); box-shadow: inset 0 -80px 90px rgba(0,0,0,0.55); }
-    #curtain-l { left: 0; }
-    #curtain-r { right: 0; }
-    #curtain::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 2; transition: transform 0.6s 1.5s ease-in;
-      background: linear-gradient(#d4af37, #7a5c0a); box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
-    #curtain.open::before { transform: translateY(-110%); }
-    #curtain.open #curtain-l { transform: translateX(-102%); }
-    #curtain.open #curtain-r { transform: translateX(102%); }
-    #curtain-title { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
-      font: 800 7vw Georgia, serif; color: #f3d36b; text-shadow: 0 4px 24px rgba(0,0,0,0.7);
-      animation: titleIn 0.9s both cubic-bezier(0.2, 1.2, 0.3, 1); transition: opacity 0.5s, transform 1.2s; }
-    #curtain.open #curtain-title { opacity: 0; transform: scale(1.5); }
-    @keyframes titleIn { from { opacity: 0; transform: scale(0.6); } }
-    @media (prefers-reduced-motion: reduce) { #curtain { display: none; } #intro *, #intro::before { animation: none !important; } }
+    @keyframes ruleIn { from { width: 0; } to { width: 100%; } }
+    @keyframes introIn { from { opacity: 0; transform: translate(-40px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+    @keyframes liIn { from { opacity: 0; transform: translateX(-16px); } }
+    @media (prefers-reduced-motion: reduce) { #intro *, #intro::before { animation: none !important; } }
 
     /* Basic mode shows Explore only; Advanced unlocks the other modes, the tools and the settings. */
     body:not(.advanced) #modetabs, body:not(.advanced) #tools, body:not(.advanced) #debug { display: none; }
@@ -191,6 +189,7 @@
   </style>
 </head>
 <body>
+  <canvas id="intro-cloud"></canvas>
   <div id="viewport"></div>
 
   <div id="topright">
@@ -280,13 +279,8 @@
     <div id="preview-off" data-i18n>Camera off</div>
     <div id="flash"></div>
   </div>
-  <div id="curtain" hidden>
-    <div class="curtain-half" id="curtain-l"></div>
-    <div class="curtain-half" id="curtain-r"></div>
-    <div id="curtain-title" data-i18n>What is VSEPR?</div>
-  </div>
   <div id="intro" hidden>
-    <div id="intro-big"></div>
+    <div id="intro-header" data-i18n>Valence Shell Electron Pair Repulsion</div>
     <div id="intro-card">
       <div id="intro-count"></div>
       <div id="intro-title"></div>

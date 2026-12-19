@@ -29,7 +29,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 const Z = new THREE.Vector3(0, 0, 1);
 
 export function createScene(container) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   container.appendChild(renderer.domElement);
 
@@ -82,7 +82,11 @@ export function createScene(container) {
     },
     setBloom(on) {
       bloomOn = on;
-      scene.background.set(on ? 0x07080b : 0x15171c);
+      scene.background?.set(on ? 0x07080b : 0x15171c);
+    },
+    // The intro shows a page element behind the molecule, so the canvas must not paint its own backdrop.
+    setTransparent(on) {
+      scene.background = on ? null : new THREE.Color(bloomOn ? 0x07080b : 0x15171c);
     },
     // Device pixels per world unit at distance 1 from the camera.
     pixelScale() {

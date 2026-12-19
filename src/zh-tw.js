@@ -235,7 +235,7 @@ export const ZH_TW = {
   "Lone pairs squeeze the angle: 104.5° in water, not 109.5°.": "孤對電子會擠小角度：水是 104.5°，不是 109.5°。",
   "Want to explore more?": "想探索更多嗎？",
   "Click \"Advanced\" at the top right. It unlocks Build, Morph and Quiz, plus the dipole, electric field, vibration and formula tools and the settings sliders.": "點右上角的「進階」。會解鎖搭建、變形、測驗，以及偶極、電場、振動、化學式工具和設定滑桿。",
-  "What is VSEPR?": "什麼是 VSEPR？",
   "AXE": "AXE",
-  "WHY?": "為什麼？",
+  "Valence Shell Electron Pair Repulsion": "價層電子對互斥理論",
+  "SHAPE": "形狀",
 };
