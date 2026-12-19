@@ -238,4 +238,5 @@ export const ZH_TW = {
   "AXE": "AXE",
   "Valence Shell Electron Pair Repulsion": "價層電子對互斥理論",
   "SHAPE": "形狀",
+  "VSEPR notation": "VSEPR 記號",
 };
