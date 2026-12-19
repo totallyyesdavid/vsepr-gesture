@@ -119,48 +119,6 @@
     #tut-dots span.now { background: #e8e8e8; }
     #tut-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
-    /* Theme: one calm, academic look shared by the intro and the app. Panels are quiet; blue marks what is selected or primary. */
-    :root { --panel: rgba(17,20,27,0.9); --line: rgba(255,255,255,0.1); --muted: #8e99ab; --accent: #2f6fed; --serif: Georgia, "Times New Roman", serif; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; backdrop-filter: blur(6px); }
-    button { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); border-radius: 4px; transition: background 0.15s, border-color 0.15s; }
-    button:hover { background: rgba(255,255,255,0.12); }
-    button.active { background: var(--accent); border-color: #4a82f5; color: #fff; }
-    #title { font: 600 26px var(--serif); }
-    #title .formula { color: var(--muted); }
-    #status { font-size: 14px; }
-    #status b { font-weight: 500; color: var(--muted); }
-    #tools h3, #legend h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    #preview { border: 1px solid var(--line); }
-    #langtoggle button:first-child { border-radius: 4px 0 0 4px; }
-    #langtoggle button:last-child { border-radius: 0 4px 4px 0; }
-
-    /* Molecule info: the VSEPR notation is the focal point, with the facts stacked beneath it. */
-    #info h2 { margin: 0; font: 600 28px var(--serif); }
-    #info .notation { margin-top: 16px; font: 600 56px/1 var(--serif); letter-spacing: 0.02em; }
-    #info .notation sub { font-size: 0.5em; }
-    #info .notation-caption { margin: 6px 0 8px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    #info dl { display: block; }
-    #info dt { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-    #info dd { margin: 3px 0 0; font-size: 18px; }
-    body.advanced #info h2 { font-size: 22px; }
-    body.advanced #info .notation { margin-top: 6px; font-size: 30px; }
-    body.advanced #info .notation-caption { display: none; }
-    body.advanced #info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 8px; }
-    body.advanced #info dt { margin: 0; padding: 0; border: 0; font-size: 14px; letter-spacing: 0; text-transform: none; }
-    body.advanced #info dd { margin: 0; font-size: 15px; }
-
-    /* Tutorial card: beside the molecule rather than over it. */
-    #tutorial { left: auto; right: 16px; top: 50%; transform: translateY(-50%); width: 340px; min-width: 0; padding: 20px 22px;
-      background: rgba(12,14,19,0.95); border-color: var(--line); border-radius: 6px; }
-    #tut-count { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
-    #tut-title { font: 600 24px var(--serif); }
-    #tut-text { font-size: 17px; }
-    #tut-note { font-size: 15px; }
-    #tut-dots span { height: 2px; border-radius: 0; }
-    #tut-dots span.past { background: #6ea8ff; }
-    #tut-close { margin-right: auto; border: 0; background: none; color: var(--muted); text-decoration: underline; padding-left: 0; }
-    #tut-close:hover { color: #e8e8e8; background: none; }
-
     /* Intro: a clean stage. The only controls left are the language buttons and the card. */
     body.intro-on .panel, body.intro-on #bottom, body.intro-on #top, body.intro-on #preview,
     body.intro-on #camera-toggle, body.intro-on #advanced-toggle { visibility: hidden; }
@@ -218,7 +176,10 @@
     body:not(.advanced) #modetabs, body:not(.advanced) #tools, body:not(.advanced) #debug { display: none; }
     body:not(.advanced) #legend { top: 64px; }
     /* Basic mode: the info panel grows to fill the gap the tools panel takes once Advanced is on. */
-    body:not(.advanced) #info { min-height: calc(100vh - 236px); max-height: calc(100vh - 236px); }
+    body:not(.advanced) #info { display: flex; flex-direction: column; justify-content: center; font-size: 18px;
+      min-height: calc(100vh - 236px); max-height: calc(100vh - 236px); }
+    body:not(.advanced) #info h2 { font-size: 28px; margin-bottom: 16px; }
+    body:not(.advanced) #info dl { gap: 16px 12px; }
     body.advanced #tools, body.advanced #debug { animation: popIn 0.45s 0.15s both cubic-bezier(0.2, 1.2, 0.4, 1); }
     @keyframes popIn { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
 

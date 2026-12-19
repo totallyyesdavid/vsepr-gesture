@@ -26,6 +26,7 @@ export function moleculeInfoHTML(mol) {
   const lone = mol.lonePairs.length;
   const polar = isPolar(mol);
   const rows = [
+    [t('VSEPR'), axeNotation(bonding, lone)],
     [t('Domains'), domainsText(bonding, lone)],
     [t('Electron geometry'), t(mol.electronGeometry)],
     [t('Shape'), t(mol.shape)],
@@ -34,9 +35,7 @@ export function moleculeInfoHTML(mol) {
   ];
   if (mol.ideal) rows.push([t('Note'), t('Built from the formula: ideal angles, estimated bond lengths.')]);
   if (mol.note) rows.push(['', t(mol.note)]);
-  const notation = axeNotation(bonding, lone).replace(/\d+/g, n => `<sub>${n}</sub>`);
   return `<h2>${mol.ideal ? '' : `${t(mol.name)} `}${formulaHTML(mol.formula, mol.charge)}</h2>
-    <div class="notation">${notation}</div><div class="notation-caption">${t('VSEPR notation')}</div>
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 }
 
