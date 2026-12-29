@@ -86,6 +86,9 @@
 
     #topright { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; justify-content: flex-end; z-index: 5; }
     #langtoggle { display: flex; }
+    /* Sits in the 16px margin under the bottom panels, so it covers nothing. */
+    #sitelinks { position: fixed; bottom: 1px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; white-space: nowrap; font-size: 11px; line-height: 14px; z-index: 5; }
+    #sitelinks a { color: #9aa3b2; }
     #langtoggle button { border-radius: 0; }
     #langtoggle button + button { border-left: 0; }
     #langtoggle button:first-child { border-radius: 5px 0 0 5px; }
@@ -216,15 +219,18 @@
   <div id="viewport"></div>
 
   <div id="topright">
-    <a href="guide.html" target="_blank" data-i18n style="color:#9aa3b2;align-self:center">Guide</a>
-    <a href="about.html" target="_blank" data-i18n style="color:#9aa3b2;align-self:center">About</a>
-    <a href="contact.html" target="_blank" data-i18n style="color:#9aa3b2;align-self:center">Contact</a>
-    <a href="privacy.html" target="_blank" data-i18n style="color:#9aa3b2;align-self:center">Privacy</a>
     <button id="camera-toggle"></button>
     <button id="advanced-toggle"></button>
     <div id="langtoggle">
       <button data-lang="en">English</button><button data-lang="zh-TW">繁體</button>
     </div>
+  </div>
+
+  <div id="sitelinks">
+    <a href="guide.html" target="_blank" data-i18n>Guide</a>
+    <a href="about.html" target="_blank" data-i18n>About</a>
+    <a href="contact.html" target="_blank" data-i18n>Contact</a>
+    <a href="privacy.html" target="_blank" data-i18n>Privacy</a>
   </div>
 
   <div id="top">
