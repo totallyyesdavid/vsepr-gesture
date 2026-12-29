@@ -8,6 +8,7 @@ export const ZH_TW = {
   "Ball and stick": "球棍模型",
   "Electron cloud": "電子雲",
   "Tutorial": "教學",
+  "Privacy": "隱私權",
   "Ball and stick only in this mode": "此模式僅支援球棍模型",
   "Camera: on": "攝影機：開",
   "Camera: off": "攝影機：關",
